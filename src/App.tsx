@@ -3,20 +3,22 @@ import { listen } from "@tauri-apps/api/event";
 import { Desktop } from "@/desktop/Desktop";
 import { useSettingsStore } from "@/stores/settingsStore";
 import { useWindowStore } from "@/stores/windowStore";
+import { useWidgetStore } from "@/widgets/widgetStore";
 import type { AppId } from "@/types";
 
 export default function App() {
   const hydrateSettings = useSettingsStore((s) => s.hydrate);
   const hydrateWindows = useWindowStore((s) => s.hydrate);
+  const hydrateWidgets = useWidgetStore((s) => s.hydrate);
   const openApp = useWindowStore((s) => s.open);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     (async () => {
-      await Promise.all([hydrateSettings(), hydrateWindows()]);
+      await Promise.all([hydrateSettings(), hydrateWindows(), hydrateWidgets()]);
       setReady(true);
     })();
-  }, [hydrateSettings, hydrateWindows]);
+  }, [hydrateSettings, hydrateWindows, hydrateWidgets]);
 
   // The companion window's interaction panel asks the main window to open
   // an app (e.g. "Show today's tasks") via this event rather than reaching

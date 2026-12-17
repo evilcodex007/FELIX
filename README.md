@@ -6,9 +6,9 @@ animated anime companion, and a growing set of personal-life modules
 (Planner, Books, Music, FELIX AI, Stray Kids, Arcade, Study Studio,
 Creative Studio, Instruments).
 
-This is **Phase 1** of a multi-phase build — see `DEVELOPMENT_STATUS.md`
-for exactly what's implemented vs. architected-but-pending, and
-`ARCHITECTURE.md` for how it fits together.
+This is **Phase 1 + Phase 2 (desktop refinement)** of a multi-phase
+build — see `DEVELOPMENT_STATUS.md` for exactly what's implemented vs.
+architected-but-pending, and `ARCHITECTURE.md` for how it fits together.
 
 ## What's real right now
 
@@ -17,13 +17,20 @@ for exactly what's implemented vs. architected-but-pending, and
 - A fully art-directed **Christmas Wonderland** theme applied consistently
   across the wallpaper, dock, floating windows, and widgets.
 - A working **floating-window manager**: drag, resize, minimize,
-  maximize, focus — all persisted to a local SQLite database and
-  restored after a restart.
-- A **dock** with hover animations and a modular app launcher.
+  maximize, focus, close — all persisted to a local SQLite database,
+  restored after a restart, and (Phase 2) remembering each app's last
+  position/size so reopening it doesn't re-cascade a fresh spot.
+- A **customizable dock** (position: bottom/left/right, size) with hover
+  animations, per-app companion reactions, and a modular app launcher
+  with search, a "Recent" row, and Available/Coming-soon grouping.
+- A **desktop right-click context menu**: change theme, add a widget,
+  show/hide Felix, open the launcher or Settings, refresh the desktop.
+- A small **SQLite-backed widget gallery** (Clock, Date, a local/offline
+  Daily Quote), addable from the context menu, draggable, removable.
 - A **transparent, always-on-top anime Felix companion** in its own OS
-  window, which physically moves toward a dock icon you hover, has a
-  15-state animation framework, idle behavior, and a click-to-interact
-  panel.
+  window, which physically moves toward a dock icon you hover (with a
+  different reaction per app), has a 15-state animation framework, idle
+  behavior, a click-to-interact panel, and a real show/hide toggle.
 - A **live theme-switching system** (9 themes registered; 2 fully
   designed, 7 honest functional placeholders for later phases).
 - **System tray** and **Windows startup** integration.

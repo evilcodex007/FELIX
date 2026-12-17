@@ -8,7 +8,7 @@ pub fn get_window_states(state: State<AppState>) -> Result<Vec<PersistedWindowSt
     let mut stmt = conn
         .prepare(
             "SELECT instance_id, app_id, x, y, width, height, minimized, maximized
-             FROM window_states ORDER BY updated_at ASC",
+             FROM window_states WHERE is_open = 1 ORDER BY updated_at ASC",
         )
         .map_err(|e| e.to_string())?;
 
@@ -38,8 +38,8 @@ pub fn save_window_state(
     let conn = state.db.conn.lock().map_err(|e| e.to_string())?;
     conn.execute(
         "INSERT INTO window_states
-            (instance_id, app_id, x, y, width, height, minimized, maximized, updated_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, datetime('now'))
+            (instance_id, app_id, x, y, width, height, minimized, maximized, is_open, updated_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, 1, datetime('now'))
          ON CONFLICT (instance_id) DO UPDATE SET
             app_id = excluded.app_id,
             x = excluded.x,
@@ -48,6 +48,7 @@ pub fn save_window_state(
             height = excluded.height,
             minimized = excluded.minimized,
             maximized = excluded.maximized,
+            is_open = 1,
             updated_at = excluded.updated_at",
         rusqlite::params![
             window_state.instance_id,
@@ -64,13 +65,52 @@ pub fn save_window_state(
     Ok(())
 }
 
+/// Marks a window's row as closed instead of deleting it, so its last
+/// known rect survives to seed the next time that app is opened.
 #[tauri::command]
-pub fn delete_window_state(state: State<AppState>, instance_id: String) -> Result<(), String> {
+pub fn close_window_state(state: State<AppState>, instance_id: String) -> Result<(), String> {
     let conn = state.db.conn.lock().map_err(|e| e.to_string())?;
     conn.execute(
-        "DELETE FROM window_states WHERE instance_id = ?1",
+        "UPDATE window_states SET is_open = 0, updated_at = datetime('now') WHERE instance_id = ?1",
         [instance_id],
     )
     .map_err(|e| e.to_string())?;
     Ok(())
+}
+
+/// Returns, per app, the most recently closed rect — one row per
+/// `app_id` — so reopening an app can restore its last position/size
+/// instead of always re-cascading a fresh one.
+#[tauri::command]
+pub fn get_closed_window_rects(state: State<AppState>) -> Result<Vec<PersistedWindowState>, String> {
+    let conn = state.db.conn.lock().map_err(|e| e.to_string())?;
+    let mut stmt = conn
+        .prepare(
+            "SELECT ws.instance_id, ws.app_id, ws.x, ws.y, ws.width, ws.height,
+                    ws.minimized, ws.maximized
+             FROM window_states ws
+             INNER JOIN (
+                 SELECT app_id, MAX(updated_at) AS max_updated
+                 FROM window_states WHERE is_open = 0 GROUP BY app_id
+             ) latest ON ws.app_id = latest.app_id AND ws.updated_at = latest.max_updated
+             WHERE ws.is_open = 0",
+        )
+        .map_err(|e| e.to_string())?;
+
+    let rows = stmt
+        .query_map([], |row| {
+            Ok(PersistedWindowState {
+                instance_id: row.get(0)?,
+                app_id: row.get(1)?,
+                x: row.get(2)?,
+                y: row.get(3)?,
+                width: row.get(4)?,
+                height: row.get(5)?,
+                minimized: row.get::<_, i64>(6)? != 0,
+                maximized: row.get::<_, i64>(7)? != 0,
+            })
+        })
+        .map_err(|e| e.to_string())?;
+
+    rows.collect::<Result<Vec<_>, _>>().map_err(|e| e.to_string())
 }

@@ -50,8 +50,36 @@ export async function saveWindowState(win: ManagedWindow): Promise<void> {
   });
 }
 
-export async function deleteWindowState(instanceId: string): Promise<void> {
-  return invoke("delete_window_state", { instanceId });
+export async function closeWindowState(instanceId: string): Promise<void> {
+  return invoke("close_window_state", { instanceId });
+}
+
+/** One row per app_id: its most recently closed rect, if it has one. */
+export async function loadClosedWindowRects(): Promise<PersistedWindowState[]> {
+  return invoke<PersistedWindowState[]>("get_closed_window_rects");
+}
+
+export interface WidgetRecord {
+  id: string;
+  widgetType: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  config: string | null;
+  visible: boolean;
+}
+
+export async function loadWidgets(): Promise<WidgetRecord[]> {
+  return invoke<WidgetRecord[]>("get_widgets");
+}
+
+export async function saveWidget(widget: WidgetRecord): Promise<void> {
+  return invoke("save_widget", { widget });
+}
+
+export async function deleteWidget(id: string): Promise<void> {
+  return invoke("delete_widget", { id });
 }
 
 export async function getAppVersion(): Promise<string> {

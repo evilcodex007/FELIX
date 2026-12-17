@@ -26,3 +26,13 @@ export async function setCloseToTray(enabled: boolean): Promise<void> {
 export async function minimizeToTray(): Promise<void> {
   await invoke("minimize_to_tray");
 }
+
+/** Phase 2: actually shows/hides the companion's real OS window — Phase 1
+ * only persisted `companionEnabled` to SQLite without touching the window. */
+export async function setCompanionVisible(visible: boolean): Promise<void> {
+  await invoke("set_companion_visible", { visible });
+}
+
+export async function getCompanionVisible(): Promise<boolean> {
+  return invoke<boolean>("get_companion_visible");
+}

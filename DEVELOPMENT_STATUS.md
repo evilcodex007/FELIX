@@ -1,7 +1,7 @@
 # FELIX — Development Status
 
 Read this file at the start of any new development session before
-continuing. Last updated: Phase 1 completion.
+continuing. Last updated: Phase 2 (desktop refinement) completion.
 
 ## Completed features (Phase 1)
 
@@ -13,8 +13,6 @@ continuing. Last updated: Phase 1 completion.
       CSS snowfall, burgundy/forest/gold palette applied consistently to
       dock, windows, and widgets via CSS custom properties.
 - [x] Customizable wallpaper layer, swappable per theme.
-- [x] Functional dock: 9 app icons, hover scale/lift animation, tooltip
-      with phase label for unimplemented apps, open/focused indicator dot.
 - [x] Real floating-window manager (`react-rnd`-based): drag, resize,
       minimize, maximize/restore (remembers pre-maximize rect), focus/
       z-order, close — all persisted to SQLite and restored on restart.
@@ -34,7 +32,7 @@ continuing. Last updated: Phase 1 completion.
     per-pixel click-through for the transparent window's empty margins
     (documented limitation — see ARCHITECTURE.md).
 - [x] SQLite database: bundled (no system dependency), migration runner,
-      37 tables across 2 migrations (Phase 1's `settings`/`window_states`
+      37+ tables across migrations (Phase 1's `settings`/`window_states`
       + every future module's forward-compatible schema). Verified: fresh
       init creates all tables; settings and window layout round-trip
       correctly through a real run.
@@ -50,7 +48,59 @@ continuing. Last updated: Phase 1 completion.
       Settings toggle; `tauri-plugin-single-instance` prevents duplicate
       processes; `tauri-plugin-window-state` persists the main OS
       window's own geometry; close-to-tray behavior implemented in Rust.
-- [x] Automated tests: 11 vitest tests (window store state machine, theme
+
+## Completed features (Phase 2 — desktop refinement)
+
+- [x] **Dock honors its own settings**: `Dock.tsx`/`DockIcon.tsx` now read
+      `dockPosition` (bottom/left/right) and `dockSize` from the settings
+      store and actually lay out and resize accordingly
+      (`src/dock/dockLayout.ts`), with a new "Dock icon size" slider in
+      Settings. Fixes the Phase 1 gap where these settings existed but
+      the component was hardcoded to a bottom, fixed-size dock.
+- [x] **Window position memory**: closing a window no longer deletes its
+      SQLite row — it's marked `is_open = 0` instead (migration
+      `0003_window_state_memory.sql`). Reopening that app restores its
+      last rect (`get_closed_window_rects` Rust command +
+      `lastRectByApp` map in `windowStore.ts`) instead of re-cascading a
+      fresh position. All cascaded and remembered rects are clamped to
+      the current viewport (`clampToScreen()`), so a window can't open
+      off-screen.
+- [x] **Companion visibility is a real OS-level toggle**: new
+      `set_companion_visible`/`get_companion_visible` Tauri commands
+      (`src-tauri/src/commands/companion.rs`) actually show/hide the
+      `companion` webview window. The Settings "Show Felix on the
+      desktop" toggle, and the new desktop context menu's "Hide/Show
+      Felix" item, both call through to this — verified via `xwininfo`
+      showing the window's map state flip between `IsViewable` and
+      `IsUnMapped`.
+- [x] **Desktop right-click context menu**
+      (`src/desktop/DesktopContextMenu.tsx`): Change theme (submenu of
+      all 9 themes, with a live indicator on the active one), Add widget
+      (submenu of the widget gallery), Show/Hide Felix, Open launcher,
+      Settings, Refresh desktop. Only fires on the bare desktop surface —
+      every other surface (dock, floating windows, widgets, launcher) is
+      marked `data-felix-surface` and excluded.
+- [x] **Widget system is SQLite-backed with a small gallery**: the
+      `widgets` table (already existed since Phase 1) is now actually
+      used (`src-tauri/src/commands/widgets.rs`, `widgetStore.ts`).
+      Three widget kinds ship (Clock, Date, a local/offline Daily Quote —
+      deliberately not a "live" quote-of-the-day service, to avoid
+      fabricating a network feature that doesn't exist), addable from the
+      context menu's "Add widget" submenu, draggable, and removable via a
+      hover "×" button. A one-time migration carries over a Phase-1 user's
+      single localStorage-persisted Clock widget instead of losing it.
+- [x] **Dock-hover per-app companion reactions**: hovering each dock icon
+      now plays a different Felix animation state (`dockExpressions.ts`'s
+      `DOCK_HOVER_EXPRESSION` map — e.g. Books → thinking, Music → happy,
+      Planner → working, Stray Kids → celebrating) instead of one
+      generic "hover-reaction" for every app.
+- [x] **Application launcher: search + recent + categories**: a search
+      box filters by app title/description; a "Recent" row (tracked in
+      localStorage, separate from window-manager state) shows the last 5
+      apps launched through the launcher; the remaining apps are grouped
+      into "Available" / "Coming soon" instead of one flat grid.
+- [x] Automated tests: 17 vitest tests (window store state machine
+      including the new remember/clamp behavior, widget store CRUD, theme
       registry completeness), passing.
 - [x] Full TypeScript build (`tsc -b`) with zero errors; full Rust build
       (`cargo check`/`cargo build`) with zero warnings.
@@ -61,9 +111,12 @@ See `docs/WINDOWS_BUILD.md`'s "What was already verified" section for the
 exact commands run and what each screenshot/log proved, inside this
 project's Linux cloud container (Tauri's Linux/WebKitGTK target, used as
 a stand-in since this container cannot build or run Windows binaries).
-**The Windows-specific pieces below are architected and code-complete,
-but need a pass on your actual HP Victus laptop** — that document also
-lists exactly what to check there.
+Phase 2's new pieces (context menu, widget gallery, window-position
+memory, companion show/hide) were each interactively exercised the same
+way — synthetic `xdotool` clicks, `import` screenshots, and direct SQLite
+reads of the on-disk `.db` file to confirm persistence — and are listed
+there too. **The Windows-specific pieces are architected and
+code-complete, but still need a pass on your actual HP Victus laptop.**
 
 ## Known limitations / honest gaps
 
@@ -72,27 +125,25 @@ lists exactly what to check there.
 - Companion window transparency could not be visually confirmed on Linux
   (no compositor in the headless test environment) — architecturally
   correct, needs a Windows-side look.
-- Desktop widgets: only one widget (Clock) is implemented; its position
-  persists to `localStorage`, not yet the `widgets` SQLite table (which
-  exists and is ready for this — a follow-up, not an architecture gap).
-- Dock position/size settings exist in the data model and Settings UI but
-  the Dock component itself is still hardcoded to "bottom" — left/right
-  dock layout is a small follow-up, not implemented this phase.
-- Companion enable/disable toggle exists in Settings but doesn't yet
-  show/hide the actual companion OS window (needs a Tauri command to
-  toggle window visibility from the setting — straightforward, not done
-  in Phase 1).
 - No MSI/NSIS installer has actually been produced yet (requires building
   on Windows — see docs/WINDOWS_BUILD.md).
+- The following items from the Phase 2 directive were **not** implemented
+  this session, scoped out deliberately rather than attempted shallowly
+  (see "Exact next steps" below): Quick Settings panel, Notification
+  Center, a dedicated Theme Preview screen, a dedicated Desktop
+  Customization Center app, a weather widget (would need a real weather
+  API/key and an honest "not configured" placeholder until one is wired
+  up — not fabricated), a reduced-motion/accessibility pass, and window
+  snapping.
 - `npm audit` is clean (0 vulnerabilities) as of this writing.
 
 ## Important architectural decisions
 
 - **Settings as one JSON blob column**, not one SQLite column per field —
   matches the `AppSettings` TS/Rust struct exactly, trivial to extend
-  without a migration for every new setting. Window layout, by contrast,
-  uses real columns (`window_states`) since it's queried/filtered more
-  meaningfully.
+  without a migration for every new setting. Window layout and widgets,
+  by contrast, use real columns since they're queried/filtered more
+  meaningfully (e.g. `window_states.is_open`, `widgets.visible`).
 - **Floating windows are a from-scratch react-rnd implementation**, not
   a third-party "web OS" window-manager library — keeps full control over
   persistence and theming, at the cost of writing drag/resize chrome
@@ -106,6 +157,10 @@ lists exactly what to check there.
   re-render — chosen so that theme changes are instant and don't require
   every themed component to subscribe to a context; components read
   `var(--felix-*)` in inline styles.
+- **Window/widget "soft delete" via a boolean column** (`is_open` /
+  `visible`) rather than a hard `DELETE`, specifically so the last known
+  rect survives a close and can seed the next open — a small, targeted
+  schema change (`ALTER TABLE ... ADD COLUMN`) rather than a new table.
 - **Phase-2 schema shipped in Phase 1** (`0002_future_modules.sql`) — a
   deliberate bet that it's cheaper to design the full data model once,
   now, than to retrofit it under five separate future features. If a
@@ -117,15 +172,15 @@ lists exactly what to check there.
 
 1. **You**: follow `docs/WINDOWS_BUILD.md` to run `npm install` + `npm run
    tauri:dev` on your HP Victus laptop, and walk the verification
-   checklist there (transparency, tray, autostart, drag feel).
-2. Wire the Settings "Show Felix on the desktop" toggle to an actual
-   Tauri command that shows/hides the `companion` window.
-3. Move the Clock widget's persistence from `localStorage` to the
-   `widgets` table, and make the Dock honor `dockPosition`/`dockSize`.
-4. Begin Phase 5 (Planner + reminders + native notifications) against
+   checklist there (transparency, tray, autostart, drag feel, the new
+   Phase 2 context menu and widget gallery).
+2. Build the remaining Phase 2 surfaces that were scoped out this round:
+   Quick Settings panel, Notification Center, Theme Preview screen,
+   Desktop Customization Center.
+3. Begin Phase 5 (Planner + reminders + native notifications) against
    the `tasks`/`calendar_events`/`reminders`/`habits` tables already
    created in `0002_future_modules.sql`.
-5. Commission/produce the real Felix character sheet (front, side,
+4. Commission/produce the real Felix character sheet (front, side,
    expressions, poses, seasonal outfits) from the reference photos, and
    wire it into `src/companion/animations.ts` + a new
    `CompanionArt.tsx` replacing the placeholder renderer.

@@ -37,14 +37,17 @@ fn main() {
             // Seed close_to_tray from whatever was last persisted (or the
             // default) so the very first window-close in a session already
             // respects the user's saved preference.
-            let close_to_tray = {
+            let (close_to_tray, companion_enabled) = {
                 let conn = database.conn.lock().unwrap();
                 let data: Option<String> = conn
                     .query_row("SELECT data FROM settings WHERE id = 1", [], |row| row.get(0))
                     .ok();
-                data.and_then(|json| serde_json::from_str::<types::AppSettings>(&json).ok())
-                    .map(|s| s.close_to_tray)
-                    .unwrap_or(true)
+                let settings =
+                    data.and_then(|json| serde_json::from_str::<types::AppSettings>(&json).ok());
+                (
+                    settings.as_ref().map(|s| s.close_to_tray).unwrap_or(true),
+                    settings.as_ref().map(|s| s.companion_enabled).unwrap_or(true),
+                )
             };
 
             app.manage(AppState {
@@ -74,6 +77,9 @@ fn main() {
                         logical_h - companion_h - margin - 90.0, // clear the dock
                     ));
                 }
+                if !companion_enabled {
+                    let _ = companion.hide();
+                }
             }
 
             Ok(())
@@ -96,9 +102,15 @@ fn main() {
             commands::settings::save_settings,
             commands::settings::set_active_theme,
             commands::settings::set_close_to_tray,
+            commands::companion::set_companion_visible,
+            commands::companion::get_companion_visible,
             commands::windows::get_window_states,
             commands::windows::save_window_state,
-            commands::windows::delete_window_state,
+            commands::windows::close_window_state,
+            commands::windows::get_closed_window_rects,
+            commands::widgets::get_widgets,
+            commands::widgets::save_widget,
+            commands::widgets::delete_widget,
             commands::system::get_app_version,
             commands::system::get_db_info,
             commands::system::minimize_to_tray,

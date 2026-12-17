@@ -94,7 +94,7 @@ export function CompanionApp() {
   // ---- dock hover: main window tells us where an icon is in screen space ----
   useEffect(() => {
     const unlisten = listen<DockHoverEvent>(EVT_DOCK_HOVER, (e) => {
-      const { appId, screenX, screenY } = e.payload;
+      const { appId, screenX, screenY, expression } = e.payload;
       registerActivity();
       if (appId) {
         // Position Felix just above the hovered icon.
@@ -103,7 +103,7 @@ export function CompanionApp() {
           y: screenY - COMPANION_SIZE - 16,
         };
         setMovingToTarget(true);
-        setAnimationState("hover-reaction");
+        setAnimationState(expression ?? "hover-reaction");
         if (reactionTimeout.current) window.clearTimeout(reactionTimeout.current);
       } else {
         // Mouse left the dock — ease back home and return to idle.

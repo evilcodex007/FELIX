@@ -138,6 +138,20 @@ export function SettingsModule() {
         </div>
         <div className="flex items-center justify-between py-2">
           <span className="text-sm" style={{ color: "var(--felix-text-primary)" }}>
+            Dock icon size
+          </span>
+          <input
+            type="range"
+            min={44}
+            max={84}
+            step={4}
+            value={settings.dockSize}
+            onChange={(e) => update({ dockSize: Number(e.target.value) })}
+            className="w-32"
+          />
+        </div>
+        <div className="flex items-center justify-between py-2">
+          <span className="text-sm" style={{ color: "var(--felix-text-primary)" }}>
             Animation intensity
           </span>
           <select

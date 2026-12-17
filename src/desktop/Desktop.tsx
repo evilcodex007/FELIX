@@ -1,5 +1,6 @@
 import { Wallpaper } from "./Wallpaper";
 import { AppLauncher } from "./AppLauncher";
+import { DesktopContextMenu } from "./DesktopContextMenu";
 import { WidgetLayer } from "@/widgets/WidgetLayer";
 import { WindowManager } from "@/windows/WindowManager";
 import { Dock } from "@/dock/Dock";
@@ -12,6 +13,7 @@ export function Desktop() {
       <WindowManager />
       <AppLauncher />
       <Dock />
+      <DesktopContextMenu />
     </div>
   );
 }

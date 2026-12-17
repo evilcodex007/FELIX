@@ -48,6 +48,7 @@ export function FloatingWindow({ win }: Props) {
       }
       onMouseDown={() => focus(win.instanceId)}
       className="pointer-events-auto rounded-2xl overflow-hidden flex flex-col shadow-window"
+      data-felix-surface
     >
       <div
         className="felix-window-titlebar flex items-center justify-between px-3 py-2.5 cursor-move select-none"

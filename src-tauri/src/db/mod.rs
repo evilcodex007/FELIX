@@ -10,6 +10,7 @@ use std::sync::Mutex;
 const MIGRATIONS: &[(i64, &str)] = &[
     (1, include_str!("../../migrations/0001_init.sql")),
     (2, include_str!("../../migrations/0002_future_modules.sql")),
+    (3, include_str!("../../migrations/0003_window_state_memory.sql")),
 ];
 
 pub struct Database {
