@@ -5,8 +5,9 @@ import { THEME_ORDER, getTheme } from "@/themes";
 import { setLaunchAtStartup } from "@/services/system";
 import { getAppVersion, getDbInfo } from "@/services/db";
 import type { ThemeId } from "@/types";
+import { AiSettingsSection } from "./AiSettingsSection";
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+export function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mb-7">
       <h3
@@ -20,7 +21,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function Toggle({
+export function Toggle({
   checked,
   onChange,
   label,
@@ -138,6 +139,20 @@ export function SettingsModule() {
         </div>
         <div className="flex items-center justify-between py-2">
           <span className="text-sm" style={{ color: "var(--felix-text-primary)" }}>
+            Dock icon size
+          </span>
+          <input
+            type="range"
+            min={44}
+            max={84}
+            step={4}
+            value={settings.dockSize}
+            onChange={(e) => update({ dockSize: Number(e.target.value) })}
+            className="w-32"
+          />
+        </div>
+        <div className="flex items-center justify-between py-2">
+          <span className="text-sm" style={{ color: "var(--felix-text-primary)" }}>
             Animation intensity
           </span>
           <select
@@ -189,6 +204,8 @@ export function SettingsModule() {
           </p>
         )}
       </Section>
+
+      <AiSettingsSection />
 
       <Section title="About">
         <div className="text-xs space-y-1" style={{ color: "var(--felix-text-muted)" }}>

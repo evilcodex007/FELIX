@@ -80,4 +80,35 @@ describe("windowStore", () => {
     const win = useWindowStore.getState().windows[0];
     expect(win.rect).toEqual({ x: 42, y: 24, width: 500, height: 400 });
   });
+
+  it("reopening a closed app restores its last rect instead of re-cascading", () => {
+    const id = useWindowStore.getState().open("music");
+    useWindowStore.getState().updateRect(id, { x: 300, y: 150, width: 400, height: 300 }, { persist: false });
+    useWindowStore.getState().close(id);
+    expect(useWindowStore.getState().windows).toHaveLength(0);
+
+    const reopenedId = useWindowStore.getState().open("music");
+    const reopened = useWindowStore.getState().windows.find((w) => w.instanceId === reopenedId)!;
+    expect(reopened.rect.x).toBe(300);
+    expect(reopened.rect.y).toBe(150);
+  });
+
+  it("cascaded and remembered rects are clamped within the viewport", () => {
+    const originalWidth = window.innerWidth;
+    const originalHeight = window.innerHeight;
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 400 });
+    Object.defineProperty(window, "innerHeight", { configurable: true, value: 300 });
+
+    try {
+      const id = useWindowStore.getState().open("planner"); // defaultSize 900x640, far larger than the viewport
+      const win = useWindowStore.getState().windows.find((w) => w.instanceId === id)!;
+      expect(win.rect.width).toBeLessThanOrEqual(400 - 48);
+      expect(win.rect.height).toBeLessThanOrEqual(300 - 48);
+      expect(win.rect.x).toBeGreaterThanOrEqual(24);
+      expect(win.rect.y).toBeGreaterThanOrEqual(24);
+    } finally {
+      Object.defineProperty(window, "innerWidth", { configurable: true, value: originalWidth });
+      Object.defineProperty(window, "innerHeight", { configurable: true, value: originalHeight });
+    }
+  });
 });

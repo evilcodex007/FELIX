@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { DEFAULT_SETTINGS, type AppSettings } from "@/types";
 import { loadSettings, saveSettings } from "@/services/db";
+import { setCompanionVisible } from "@/services/system";
 import { useThemeStore } from "./themeStore";
 
 interface SettingsState {
@@ -19,6 +20,9 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
       const settings = await loadSettings();
       set({ settings, loaded: true });
       useThemeStore.getState().initFromSettings(settings.activeTheme);
+      setCompanionVisible(settings.companionEnabled).catch((err) =>
+        console.error("Failed to sync companion visibility on startup", err)
+      );
     } catch (err) {
       console.error("Failed to load settings from SQLite, using defaults", err);
       set({ settings: DEFAULT_SETTINGS, loaded: true });
@@ -36,6 +40,13 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
     }
     if (patch.activeTheme) {
       await useThemeStore.getState().setTheme(patch.activeTheme, { persist: false });
+    }
+    if (patch.companionEnabled !== undefined) {
+      try {
+        await setCompanionVisible(patch.companionEnabled);
+      } catch (err) {
+        console.error("Failed to toggle companion window visibility", err);
+      }
     }
   },
 }));

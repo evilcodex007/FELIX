@@ -37,6 +37,21 @@ impl Default for AppSettings {
     }
 }
 
+/// Mirrors `src/widgets/widgetTypes.ts`'s `WidgetRecord`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WidgetRecord {
+    pub id: String,
+    pub widget_type: String,
+    pub x: f64,
+    pub y: f64,
+    pub width: f64,
+    pub height: f64,
+    /// JSON-encoded per-widget configuration (opaque to the Rust side).
+    pub config: Option<String>,
+    pub visible: bool,
+}
+
 /// Mirrors `src/services/db.ts`'s `PersistedWindowState`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]

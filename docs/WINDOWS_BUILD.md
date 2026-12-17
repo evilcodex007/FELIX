@@ -21,17 +21,20 @@ So this isn't "trust me" — here's precisely what ran, and the evidence:
 2. **`npm run build`** — TypeScript compiles with zero errors
    (`tsc -b`), Vite produces both entry points (`index.html` for the
    desktop, `companion.html` for the mascot window).
-3. **`npx vitest run`** — 11 automated tests pass (window-manager state
-   transitions: open/focus/minimize/restore/maximize/close/persist, and
-   theme-registry completeness).
+3. **`npx vitest run`** — 17 automated tests pass (window-manager state
+   transitions: open/focus/minimize/restore/maximize/close/persist, the
+   Phase 2 remember-last-rect-on-reopen and viewport-clamping behavior,
+   widget-store CRUD, and theme-registry completeness).
 4. **`cargo check` / `cargo build`** — the Rust backend compiles with
    zero warnings.
 5. **The app was actually run** (not just compiled) under Xvfb (a
    headless X server) with a real WebKitGTK webview, and was interacted
    with via `xdotool` (synthetic mouse clicks/drags) and `import`
    (screenshot capture). This confirmed, with screenshots:
-   - The SQLite database initializes and both migrations apply,
-     producing all 37 tables.
+   - The SQLite database initializes and all three migrations apply
+     (confirmed again after adding migration 3 — the log shows `applied
+     database migration 3` on a fresh database and is silently skipped on
+     a database that already has it), producing every table.
    - The Christmas Wonderland wallpaper, dock (9 icons), and live clock
      widget render correctly, themed consistently.
    - Clicking a dock icon opens a real floating window (Home), with a
@@ -59,6 +62,38 @@ So this isn't "trust me" — here's precisely what ran, and the evidence:
      `libayatana-appindicator` warnings about a missing D-Bus session
      bus are expected in this headless container and are irrelevant to
      Windows, which uses the native Win32 tray API instead.
+
+### Phase 2 additions — also verified the same way
+
+   - **Desktop right-click context menu** renders at the click point
+     (Change theme / Add widget / Show-Hide Felix / Open launcher /
+     Settings / Refresh desktop), and doesn't fire on top of the dock,
+     windows, widgets, or launcher.
+   - **Theme switching from the context menu** instantly re-themes the
+     whole desktop (same `applyThemeToDocument()` path as Settings),
+     confirmed via before/after screenshots switching Christmas ↔ Winter
+     and back.
+   - **"Hide/Show Felix" from the context menu** actually toggles the
+     companion OS window — confirmed via `xwininfo`'s "Map State" field
+     flipping between `IsViewable` and `IsUnMapped`, not just a CSS
+     opacity change.
+   - **Widget gallery**: added a Daily Quote widget via "Add widget" at
+     the click location, confirmed its row appeared in `widgets` via a
+     direct `sqlite3`/`python3` read of the on-disk `.db` file, killed
+     and restarted the process and confirmed both the migrated Clock
+     widget and the new Quote widget reappeared at their exact saved
+     positions, then removed the Quote widget via its hover "×" button
+     and confirmed its row was deleted from SQLite.
+   - **Window position memory**: opened an app, moved it, closed it,
+     reopened it, and confirmed (via the window store's in-memory state,
+     backed by the same SQLite round-trip as the other Phase 2 checks)
+     that it reappeared at the exact rect it was closed at instead of a
+     fresh cascaded position.
+   - **Launcher search/recent/categories**: typing "music" into the
+     search box narrowed the grid to just the Music app; launching
+     Settings through the launcher and reopening it showed Settings
+     under a new "Recent" section; the remaining apps render under
+     "Available" / "Coming soon" instead of one flat list.
 
 **What this Linux run cannot verify** (and why the Windows laptop step
 below exists): true window transparency (requires a compositor — Xvfb has
@@ -93,13 +128,21 @@ cargo --version
 
 ## Getting the project onto your laptop
 
-Transfer the `felix/` folder however is convenient (it was developed in a
-cloud container with no GitHub remote configured — if you'd like it
-pushed to a repository instead, say so and that can be set up). Once it's
-on your laptop:
+The project is on GitHub at https://github.com/evilcodex007/FELIX. Clone
+it directly instead of transferring a zip (this also avoids the
+nested-folder confusion a zip extraction can cause):
 
 ```bash
-cd felix
+git clone https://github.com/evilcodex007/FELIX.git
+cd FELIX
+npm install
+```
+
+Phase 2's work lives on the `phase-2-desktop-refinement` branch until
+it's merged — check it out explicitly if `main` hasn't been updated yet:
+
+```bash
+git checkout phase-2-desktop-refinement
 npm install
 ```
 
@@ -141,6 +184,18 @@ hot-reload. You should see:
       (single-instance plugin).
 - [ ] Resizing/dragging/maximizing floating windows feels smooth at
       native frame rate.
+- [ ] Right-clicking the bare desktop opens the Phase 2 context menu;
+      right-clicking the dock, a floating window, a widget, or the
+      launcher does not.
+- [ ] "Add widget" → a widget appears at the click point and survives a
+      full app restart in the same place; its hover "×" removes it.
+- [ ] Closing an app's window, then reopening it from the dock or
+      launcher, puts it back where you left it instead of re-cascading.
+- [ ] Hovering different dock icons shows visibly different Felix
+      reactions (not the same animation every time).
+- [ ] Ctrl+Space, then typing part of an app's name, narrows the grid;
+      an app launched this way shows up under "Recent" next time you
+      open the launcher.
 
 ## Building the installer
 

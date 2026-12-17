@@ -158,6 +158,9 @@ export interface DockHoverEvent {
   /** Global (screen) coordinates of the hovered dock icon's center. */
   screenX: number;
   screenY: number;
+  /** Which animation state Felix should play while hovering this app
+   * (Phase 2: per-app reactions — Books->thinking, Music->happy, ...). */
+  expression?: CompanionAnimationState;
 }
 
 // ---------------------------------------------------------------------------
