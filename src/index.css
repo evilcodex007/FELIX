@@ -1,0 +1,58 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --felix-bg: #1b0f0f;
+  --felix-bg-gradient: linear-gradient(160deg, #2a1414 0%, #1b0f0f 55%, #13271b 100%);
+  --felix-surface: rgba(44, 24, 22, 0.72);
+  --felix-surface-alt: rgba(58, 32, 29, 0.6);
+  --felix-border: rgba(212, 162, 76, 0.25);
+  --felix-primary: #8a2c2c;
+  --felix-primary-hover: #a63737;
+  --felix-secondary: #1f3d2b;
+  --felix-accent: #d4a24c;
+  --felix-text-primary: #f3e6d8;
+  --felix-text-secondary: #d9c3ae;
+  --felix-text-muted: #9c8674;
+  --felix-success: #4c9a6a;
+  --felix-danger: #c1462f;
+  --felix-dock-bg: linear-gradient(180deg, rgba(58,15,15,0.55) 0%, rgba(19,39,27,0.55) 100%);
+  --felix-dock-border: rgba(212, 162, 76, 0.35);
+  --felix-dock-glow: rgba(212, 162, 76, 0.55);
+  --felix-widget-bg: rgba(44, 24, 22, 0.65);
+  --felix-widget-border: rgba(212, 162, 76, 0.22);
+  --felix-font-display: 'Fraunces', ui-serif, Georgia, serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Inter", sans-serif;
+  color: var(--felix-text-primary);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Desktop surfaces generally shouldn't show the native scrollbar chrome. */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--felix-border);
+  border-radius: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.felix-window-chrome {
+  background: var(--felix-surface);
+  border: 1px solid var(--felix-border);
+}

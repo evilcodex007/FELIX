@@ -1,0 +1,100 @@
+import { Rnd } from "react-rnd";
+import { Minus, Square, X, Copy } from "lucide-react";
+import type { ManagedWindow } from "@/types";
+import { APP_REGISTRY } from "@/modules/registry";
+import { useWindowStore } from "@/stores/windowStore";
+import { ModuleContent } from "@/modules/ModuleContent";
+
+interface Props {
+  win: ManagedWindow;
+}
+
+/**
+ * A single floating application window inside FELIX's own desktop canvas.
+ * Built on react-rnd for drag + resize, wired into the window store so
+ * position/size/z-order/minimized/maximized state is the single source of
+ * truth other UI (Dock focus dot, taskbar-like indicators) reads from.
+ */
+export function FloatingWindow({ win }: Props) {
+  const focus = useWindowStore((s) => s.focus);
+  const close = useWindowStore((s) => s.close);
+  const minimize = useWindowStore((s) => s.minimize);
+  const toggleMaximize = useWindowStore((s) => s.toggleMaximize);
+  const updateRect = useWindowStore((s) => s.updateRect);
+
+  const def = APP_REGISTRY[win.appId];
+
+  if (win.minimized) return null;
+
+  return (
+    <Rnd
+      size={{ width: win.rect.width, height: win.rect.height }}
+      position={{ x: win.rect.x, y: win.rect.y }}
+      minWidth={def.minSize?.width ?? 320}
+      minHeight={def.minSize?.height ?? 240}
+      bounds="parent"
+      dragHandleClassName="felix-window-titlebar"
+      disableDragging={win.maximized}
+      enableResizing={!win.maximized}
+      style={{ zIndex: win.zIndex }}
+      onDragStop={(_, d) => updateRect(win.instanceId, { ...win.rect, x: d.x, y: d.y })}
+      onResizeStop={(_, __, ref, _delta, pos) =>
+        updateRect(win.instanceId, {
+          x: pos.x,
+          y: pos.y,
+          width: parseInt(ref.style.width, 10),
+          height: parseInt(ref.style.height, 10),
+        })
+      }
+      onMouseDown={() => focus(win.instanceId)}
+      className="pointer-events-auto rounded-2xl overflow-hidden flex flex-col shadow-window"
+    >
+      <div
+        className="felix-window-titlebar flex items-center justify-between px-3 py-2.5 cursor-move select-none"
+        style={{
+          background: "var(--felix-surface)",
+          borderBottom: "1px solid var(--felix-border)",
+          opacity: win.focused ? 1 : 0.85,
+        }}
+        onDoubleClick={() => toggleMaximize(win.instanceId)}
+      >
+        <span
+          className="text-sm font-medium truncate"
+          style={{ color: "var(--felix-text-primary)" }}
+        >
+          {win.title}
+        </span>
+        <div className="flex items-center gap-1.5">
+          <button
+            onClick={() => minimize(win.instanceId)}
+            className="w-6 h-6 rounded-md flex items-center justify-center hover:bg-white/10"
+            aria-label="Minimize"
+          >
+            <Minus size={13} color="var(--felix-text-secondary)" />
+          </button>
+          <button
+            onClick={() => toggleMaximize(win.instanceId)}
+            className="w-6 h-6 rounded-md flex items-center justify-center hover:bg-white/10"
+            aria-label={win.maximized ? "Restore" : "Maximize"}
+          >
+            {win.maximized ? (
+              <Copy size={11} color="var(--felix-text-secondary)" />
+            ) : (
+              <Square size={11} color="var(--felix-text-secondary)" />
+            )}
+          </button>
+          <button
+            onClick={() => close(win.instanceId)}
+            className="w-6 h-6 rounded-md flex items-center justify-center hover:bg-red-500/80"
+            aria-label="Close"
+          >
+            <X size={13} color="var(--felix-text-secondary)" />
+          </button>
+        </div>
+      </div>
+      <div className="flex-1 min-h-0" style={{ background: "var(--felix-bg)" }}>
+        <ModuleContent appId={win.appId} />
+      </div>
+    </Rnd>
+  );
+}

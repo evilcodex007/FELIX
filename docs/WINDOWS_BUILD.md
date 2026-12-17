@@ -1,0 +1,181 @@
+# Building and Testing FELIX on Windows
+
+This project was developed and verified in a **Linux cloud container**,
+which cannot produce a Windows `.exe`/`.msi` or test Windows-only
+behavior (DWM transparency, registry-based autostart, native Windows
+notifications). This document is the bridge: exactly what was already
+verified, and exactly what to do on your HP Victus (Windows 11) laptop to
+finish verification and produce the installer.
+
+## What was already verified, and how (Linux container)
+
+So this isn't "trust me" — here's precisely what ran, and the evidence:
+
+1. **Full dependency check.** Node 22, npm 10, Rust 1.97, Cargo 1.97 were
+   present; the Tauri 2 Linux build dependencies
+   (`libwebkit2gtk-4.1-dev`, `libgtk-3-dev`, `libayatana-appindicator3-dev`,
+   etc.) were installed via `apt-get` to make a real `cargo build`
+   possible (Tauri's Linux target uses WebKitGTK instead of WebView2, but
+   the Rust application code — commands, DB layer, window/tray logic — is
+   the same source compiling against a different native WebView backend).
+2. **`npm run build`** — TypeScript compiles with zero errors
+   (`tsc -b`), Vite produces both entry points (`index.html` for the
+   desktop, `companion.html` for the mascot window).
+3. **`npx vitest run`** — 11 automated tests pass (window-manager state
+   transitions: open/focus/minimize/restore/maximize/close/persist, and
+   theme-registry completeness).
+4. **`cargo check` / `cargo build`** — the Rust backend compiles with
+   zero warnings.
+5. **The app was actually run** (not just compiled) under Xvfb (a
+   headless X server) with a real WebKitGTK webview, and was interacted
+   with via `xdotool` (synthetic mouse clicks/drags) and `import`
+   (screenshot capture). This confirmed, with screenshots:
+   - The SQLite database initializes and both migrations apply,
+     producing all 37 tables.
+   - The Christmas Wonderland wallpaper, dock (9 icons), and live clock
+     widget render correctly, themed consistently.
+   - Clicking a dock icon opens a real floating window (Home), with a
+     working titlebar, minimize/maximize/close buttons.
+   - **Dragging** a floating window's titlebar moves it, and the new
+     position is correctly persisted to SQLite (`window_states` table)
+     and survives process restart.
+   - **The companion is a genuinely separate OS-level window**
+     (`xwininfo` lists `"FELIX Companion"` as its own top-level X window,
+     independent of the main window), positioned at runtime relative to
+     the actual monitor size.
+   - **Dock-hover → companion movement works end to end**: hovering a
+     dock icon moved the companion's real window position toward it,
+     proving the cross-window event bridge and the easing movement loop
+     both function, not just compile.
+   - **Theme switching is live and global**: clicking a different theme
+     in Settings instantly re-themes the wallpaper, dock, every open
+     window's chrome, and even in-app text (the "Winter is scheduled for
+     a later phase" placeholder description) — all from one
+     `applyThemeToDocument()` call.
+   - Settings changes (including which theme is active) persist to
+     SQLite and are correctly reloaded.
+   - The system tray icon and its "FELIX" tray window were created
+     successfully (visible to `xwininfo`); the Linux-only
+     `libayatana-appindicator` warnings about a missing D-Bus session
+     bus are expected in this headless container and are irrelevant to
+     Windows, which uses the native Win32 tray API instead.
+
+**What this Linux run cannot verify** (and why the Windows laptop step
+below exists): true window transparency (requires a compositor — Xvfb has
+none, so the companion currently screenshots as an opaque black box
+around the character; this is a property of the *test environment*, not
+the app — Windows' DWM compositor handles this correctly), Windows
+registry-based autostart, native Windows toast notifications, and the
+MSI/NSIS installer build (Tauri's Windows bundler only runs on Windows,
+or via cross-compilation tooling this container doesn't have installed).
+
+## Prerequisites on your Windows 11 laptop
+
+1. **Node.js 20+** — https://nodejs.org (LTS installer).
+2. **Rust** — https://rustup.rs (`rustup-init.exe`, default toolchain is
+   fine — it installs the `x86_64-pc-windows-msvc` target).
+3. **Microsoft C++ Build Tools** — Rust on Windows needs the MSVC linker.
+   Install via the Visual Studio Installer → "Desktop development with
+   C++" workload (or the standalone "Build Tools for Visual Studio").
+4. **WebView2 Runtime** — almost certainly already installed (it ships
+   with Windows 11 / recent Edge updates). Tauri's installer will
+   download it automatically if missing (`webviewInstallMode:
+   downloadBootstrapper` is already configured in `tauri.conf.json`).
+5. **Git** (to clone/transfer this project).
+
+Verify:
+```bash
+node --version
+npm --version
+rustc --version
+cargo --version
+```
+
+## Getting the project onto your laptop
+
+Transfer the `felix/` folder however is convenient (it was developed in a
+cloud container with no GitHub remote configured — if you'd like it
+pushed to a repository instead, say so and that can be set up). Once it's
+on your laptop:
+
+```bash
+cd felix
+npm install
+```
+
+## Running it in development
+
+```bash
+npm run tauri:dev
+```
+
+This starts the Vite dev server and launches the real Windows app with
+hot-reload. You should see:
+
+- The main FELIX window with the Christmas Wonderland wallpaper, dock,
+  and clock widget.
+- A second, small, **genuinely transparent** window — the anime Felix
+  companion — sitting in the bottom-right of your screen, above the dock.
+- Hovering a dock icon should visibly pull Felix toward it; moving away
+  should ease him back.
+- A FELIX icon in the Windows system tray (bottom-right of the taskbar).
+
+### Things specifically worth checking on real Windows
+
+- [ ] Companion window background is **fully transparent** (no black box)
+      — confirms DWM compositing works as expected, unlike the Xvfb test.
+- [ ] Dragging the companion (click-and-hold on Felix, then move the
+      mouse) moves the real window smoothly.
+- [ ] Closing the main window (X button) hides it to the tray instead of
+      quitting (default `closeToTray: true`) — the app should still be
+      visible in the system tray.
+- [ ] Left-clicking the tray icon shows/hides the main window; the tray's
+      right-click menu offers Show / Hide / Quit, and Quit actually exits
+      the process (check Task Manager).
+- [ ] Settings → Startup → "Launch FELIX when Windows starts" toggles the
+      Windows registry autostart entry (`tauri-plugin-autostart`) —
+      verify via Task Manager → Startup apps, or
+      `shell:startup` / registry `Run` key.
+- [ ] Launching a second copy of the app (double-click the exe again)
+      focuses the existing window instead of opening a duplicate
+      (single-instance plugin).
+- [ ] Resizing/dragging/maximizing floating windows feels smooth at
+      native frame rate.
+
+## Building the installer
+
+```bash
+npm run tauri:build
+```
+
+This produces, under `src-tauri/target/release/bundle/`:
+- `msi/FELIX_0.1.0_x64_en-US.msi`
+- `nsis/FELIX_0.1.0_x64-setup.exe`
+
+Both are configured for a per-user install (`"installMode":
+"currentUser"` in `tauri.conf.json`'s NSIS config), so they don't require
+admin rights.
+
+## If something fails to build on Windows
+
+- **MSVC linker not found** — reinstall the "Desktop development with
+  C++" workload; restart your terminal afterward so `PATH` picks up the
+  new tools.
+- **`error: Microsoft Visual C++ 14.0 or greater is required`** — same
+  fix as above.
+- **WebView2 missing at runtime** (only relevant if you disable the
+  automatic bootstrapper) — install the WebView2 Runtime from
+  https://developer.microsoft.com/microsoft-edge/webview2/.
+- **Icons rejected as "not RGBA"** — this project's `src-tauri/icons/*`
+  are already regenerated as RGBA placeholders; if you replace them with
+  real artwork, make sure the PNGs keep an alpha channel.
+
+## Placeholder assets still needed
+
+The companion currently renders procedurally generated placeholder SVG
+art (clearly watermarked "PLACEHOLDER ART" in the art itself) — see
+`src/companion/CompanionPlaceholderArt.tsx`. Real character art (front,
+side, expressions, poses, seasonal outfits — drawn from the reference
+photos) should replace this component's rendering, driven by
+`src/companion/animations.ts`'s `AnimationClip.asset` paths, without
+touching the companion window's movement/dragging/event logic at all.

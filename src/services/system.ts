@@ -1,0 +1,28 @@
+import { invoke } from "@tauri-apps/api/core";
+
+/**
+ * Windows startup + tray integration (spec section 22). Wraps
+ * @tauri-apps/plugin-autostart so the Settings UI has one place to call
+ * regardless of which underlying plugin/command implements it.
+ */
+export async function setLaunchAtStartup(enabled: boolean): Promise<void> {
+  const { enable, disable } = await import("@tauri-apps/plugin-autostart");
+  if (enabled) {
+    await enable();
+  } else {
+    await disable();
+  }
+}
+
+export async function isLaunchAtStartupEnabled(): Promise<boolean> {
+  const { isEnabled } = await import("@tauri-apps/plugin-autostart");
+  return isEnabled();
+}
+
+export async function setCloseToTray(enabled: boolean): Promise<void> {
+  await invoke("set_close_to_tray", { enabled });
+}
+
+export async function minimizeToTray(): Promise<void> {
+  await invoke("minimize_to_tray");
+}

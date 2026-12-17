@@ -1,0 +1,71 @@
+# FELIX — Your Personal Digital Universe
+
+A native Windows desktop application: a themed, interactive desktop
+environment with a floating-window manager, a customizable dock, an
+animated anime companion, and a growing set of personal-life modules
+(Planner, Books, Music, FELIX AI, Stray Kids, Arcade, Study Studio,
+Creative Studio, Instruments).
+
+This is **Phase 1** of a multi-phase build — see `DEVELOPMENT_STATUS.md`
+for exactly what's implemented vs. architected-but-pending, and
+`ARCHITECTURE.md` for how it fits together.
+
+## What's real right now
+
+- A real Tauri 2 + Rust + React + TypeScript desktop app — not a website,
+  not an Electron app, not a mockup.
+- A fully art-directed **Christmas Wonderland** theme applied consistently
+  across the wallpaper, dock, floating windows, and widgets.
+- A working **floating-window manager**: drag, resize, minimize,
+  maximize, focus — all persisted to a local SQLite database and
+  restored after a restart.
+- A **dock** with hover animations and a modular app launcher.
+- A **transparent, always-on-top anime Felix companion** in its own OS
+  window, which physically moves toward a dock icon you hover, has a
+  15-state animation framework, idle behavior, and a click-to-interact
+  panel.
+- A **live theme-switching system** (9 themes registered; 2 fully
+  designed, 7 honest functional placeholders for later phases).
+- **System tray** and **Windows startup** integration.
+
+## Quick start
+
+```bash
+npm install
+npm run tauri:dev
+```
+
+This project was built and verified inside a Linux cloud container
+(Tauri's Linux/WebKitGTK target stands in for Windows during
+development — see `docs/WINDOWS_BUILD.md` for exactly what that
+verified and what still needs a pass on real Windows). **To build the
+actual Windows installer, follow `docs/WINDOWS_BUILD.md` on a Windows
+machine** — this container cannot produce a `.msi`/`.exe`.
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run tauri:dev` | Launch the real desktop app with hot reload |
+| `npm run tauri:build` | Build the production Windows installer (MSI + NSIS) |
+| `npm run dev` | Vite dev server only (frontend, no native shell) |
+| `npm run build` | Type-check + build the frontend bundle |
+| `npm test` | Run the automated test suite (vitest) |
+
+## Documentation
+
+- [`ARCHITECTURE.md`](./ARCHITECTURE.md) — how the pieces fit, and how to
+  add a new module without touching the foundation.
+- [`DEVELOPMENT_STATUS.md`](./DEVELOPMENT_STATUS.md) — what's done, what's
+  known-incomplete, and the exact next steps. Read this first when
+  resuming work.
+- [`docs/DATABASE.md`](./docs/DATABASE.md) — full SQLite schema reference.
+- [`docs/WINDOWS_BUILD.md`](./docs/WINDOWS_BUILD.md) — what was verified
+  where, and how to build/test on your Windows 11 laptop.
+
+## Project layout
+
+See `ARCHITECTURE.md`'s "Frontend layering" section, or just look at
+`src/` — it mirrors the spec's module list directly
+(`src/modules/{home,felix-ai,books,music,planner,wellness,arcade,study,
+creative,instruments,stray-kids,settings}`).

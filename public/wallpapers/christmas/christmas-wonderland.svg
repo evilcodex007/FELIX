@@ -1,0 +1,83 @@
+<svg width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f3e6d8" stop-opacity="0.9"/>
+      <stop offset="60%" stop-color="#d4a24c" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#d4a24c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hillFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1f3d2b"/>
+      <stop offset="100%" stop-color="#13271b"/>
+    </linearGradient>
+    <linearGradient id="hillNear" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#13271b"/>
+      <stop offset="100%" stop-color="#0a160f"/>
+    </linearGradient>
+  </defs>
+
+  <!-- night sky -->
+  <rect width="1920" height="1080" fill="#160b0c"/>
+
+  <!-- stars -->
+  <g fill="#f3e6d8" opacity="0.55">
+    <circle cx="120" cy="90" r="1.6"/>
+    <circle cx="260" cy="160" r="1.1"/>
+    <circle cx="420" cy="70" r="1.4"/>
+    <circle cx="610" cy="140" r="1.1"/>
+    <circle cx="780" cy="60" r="1.6"/>
+    <circle cx="940" cy="110" r="1.1"/>
+    <circle cx="1100" cy="50" r="1.4"/>
+    <circle cx="1280" cy="130" r="1.1"/>
+    <circle cx="1460" cy="80" r="1.6"/>
+    <circle cx="1620" cy="150" r="1.1"/>
+    <circle cx="1780" cy="70" r="1.4"/>
+    <circle cx="1850" cy="200" r="1.1"/>
+    <circle cx="80" cy="260" r="1.1"/>
+    <circle cx="340" cy="260" r="1.1"/>
+    <circle cx="520" cy="220" r="1.1"/>
+  </g>
+
+  <!-- moon -->
+  <circle cx="1560" cy="220" r="220" fill="url(#moonGlow)"/>
+  <circle cx="1560" cy="220" r="70" fill="#f3e6d8"/>
+
+  <!-- far hills -->
+  <path d="M0 720 Q 320 600 640 700 T 1280 680 T 1920 700 L1920 1080 L0 1080 Z" fill="url(#hillFar)"/>
+
+  <!-- fairy lights string -->
+  <path d="M0 520 Q 480 460 960 540 T 1920 500" stroke="#d4a24c" stroke-width="2" fill="none" opacity="0.5"/>
+  <g fill="#d4a24c">
+    <circle cx="140" cy="500" r="4"/>
+    <circle cx="340" cy="478" r="4"/>
+    <circle cx="540" cy="505" r="4"/>
+    <circle cx="760" cy="525" r="4"/>
+    <circle cx="980" cy="538" r="4"/>
+    <circle cx="1200" cy="520" r="4"/>
+    <circle cx="1420" cy="500" r="4"/>
+    <circle cx="1640" cy="485" r="4"/>
+    <circle cx="1840" cy="498" r="4"/>
+  </g>
+
+  <!-- near hills -->
+  <path d="M0 820 Q 400 740 800 810 T 1920 800 L1920 1080 L0 1080 Z" fill="url(#hillNear)"/>
+
+  <!-- pine trees -->
+  <g fill="#0f2017">
+    <path d="M180 1000 L220 880 L260 1000 Z"/>
+    <path d="M190 1030 L220 940 L250 1030 Z"/>
+    <path d="M520 1010 L570 860 L620 1010 Z"/>
+    <path d="M535 1045 L570 920 L605 1045 Z"/>
+    <path d="M1360 1015 L1405 875 L1450 1015 Z"/>
+    <path d="M1373 1050 L1405 935 L1437 1050 Z"/>
+    <path d="M1680 1005 L1715 890 L1750 1005 Z"/>
+  </g>
+  <g fill="#d4a24c" opacity="0.65">
+    <circle cx="220" cy="930" r="2.4"/>
+    <circle cx="570" cy="900" r="2.4"/>
+    <circle cx="1405" cy="915" r="2.4"/>
+    <circle cx="1715" cy="930" r="2.4"/>
+  </g>
+
+  <!-- warm ground glow -->
+  <rect x="0" y="960" width="1920" height="120" fill="#5c1a1a" opacity="0.12"/>
+</svg>

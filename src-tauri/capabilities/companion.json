@@ -1,0 +1,15 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "companion-capability",
+  "description": "Minimal capabilities for the transparent anime Felix companion window — it only needs to move/drag itself and listen for events from the main window.",
+  "windows": ["companion"],
+  "permissions": [
+    "core:window:allow-outer-position",
+    "core:window:allow-set-position",
+    "core:window:allow-start-dragging",
+    "core:window:allow-scale-factor",
+    "core:event:allow-listen",
+    "core:event:allow-emit",
+    "core:event:allow-unlisten"
+  ]
+}

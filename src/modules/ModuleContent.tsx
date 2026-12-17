@@ -1,0 +1,21 @@
+import type { AppId } from "@/types";
+import { APP_REGISTRY } from "./registry";
+import { HomeModule } from "./home/HomeModule";
+import { SettingsModule } from "./settings/SettingsModule";
+import { PlaceholderModule } from "./PlaceholderModule";
+
+/**
+ * Maps an AppId to the React component rendered inside its floating
+ * window. Future phases add an entry here (e.g. `books: BooksModule`)
+ * without touching WindowManager, Dock or the launcher.
+ */
+const MODULE_COMPONENTS: Partial<Record<AppId, React.ComponentType>> = {
+  home: HomeModule,
+  settings: SettingsModule,
+};
+
+export function ModuleContent({ appId }: { appId: AppId }) {
+  const Component = MODULE_COMPONENTS[appId];
+  if (Component) return <Component />;
+  return <PlaceholderModule appId={appId} />;
+}

@@ -1,0 +1,52 @@
+use serde::{Deserialize, Serialize};
+
+/// Mirrors `src/types/index.ts`'s `AppSettings`. Field names are
+/// camelCase to match the JSON the frontend already speaks — keeping one
+/// shape on both sides avoids a translation layer that would drift.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AppSettings {
+    pub active_theme: String,
+    pub auto_theme_switching: bool,
+    pub dock_position: String,
+    pub dock_size: f64,
+    pub animation_intensity: String,
+    pub companion_enabled: bool,
+    pub companion_size: f64,
+    pub companion_idle_behavior: bool,
+    pub launch_at_startup: bool,
+    pub start_minimized: bool,
+    pub close_to_tray: bool,
+}
+
+impl Default for AppSettings {
+    fn default() -> Self {
+        Self {
+            active_theme: "christmas".into(),
+            auto_theme_switching: false,
+            dock_position: "bottom".into(),
+            dock_size: 64.0,
+            animation_intensity: "full".into(),
+            companion_enabled: true,
+            companion_size: 180.0,
+            companion_idle_behavior: true,
+            launch_at_startup: false,
+            start_minimized: false,
+            close_to_tray: true,
+        }
+    }
+}
+
+/// Mirrors `src/services/db.ts`'s `PersistedWindowState`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PersistedWindowState {
+    pub instance_id: String,
+    pub app_id: String,
+    pub x: f64,
+    pub y: f64,
+    pub width: f64,
+    pub height: f64,
+    pub minimized: bool,
+    pub maximized: bool,
+}
