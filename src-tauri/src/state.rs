@@ -1,3 +1,4 @@
+use crate::ai::AiRuntime;
 use crate::db::Database;
 use std::sync::atomic::AtomicBool;
 
@@ -10,4 +11,7 @@ pub struct AppState {
     /// frontend) can decide hide-vs-quit without a DB round trip on every
     /// close click.
     pub close_to_tray: AtomicBool,
+    /// FELIX AI's in-memory coordination state (credential store handle,
+    /// in-flight stream cancellation flags, pending tool confirmations).
+    pub ai: AiRuntime,
 }

@@ -1,7 +1,8 @@
 # FELIX — Development Status
 
 Read this file at the start of any new development session before
-continuing. Last updated: Phase 2 (desktop refinement) completion.
+continuing. Last updated: Phase 3 (FELIX AI — the intelligence engine)
+completion.
 
 ## Completed features (Phase 1)
 
@@ -105,6 +106,55 @@ continuing. Last updated: Phase 2 (desktop refinement) completion.
 - [x] Full TypeScript build (`tsc -b`) with zero errors; full Rust build
       (`cargo check`/`cargo build`) with zero warnings.
 
+## Completed features (Phase 3 — FELIX AI, the intelligence engine)
+
+Full design and verification detail: `docs/FELIX_AI.md` and
+`docs/PRIVACY_AND_SECURITY.md`. Summary:
+
+- [x] **Backend-mediated cloud AI**, OpenAI-compatible and
+      Anthropic-compatible providers, streaming via SSE, cancellation,
+      typed errors (no fake/fabricated replies on failure — verified
+      against a real, non-mocked network failure; see below).
+- [x] **Secure credential storage**: OS keychain (`keyring` crate) with
+      an AES-256-GCM encrypted-file fallback for environments with no
+      keychain daemon (this container's situation). The API key never
+      touches SQLite, the frontend, or a log.
+- [x] **Conversations, personality (8-trait sliders + presets), and
+      long-term memory** kept as genuinely separate concerns — memory
+      retrieval is relevance-ranked (embeddings when available, keyword
+      overlap otherwise) and sensitive memory categories require
+      explicit user approval before being used.
+- [x] **Desktop tool-calling** against a fixed 5-tool catalog
+      (`open_app`, `change_theme`, `set_companion_visible`,
+      `create_task`, `list_tasks`), gated by a per-tool enable switch and
+      a per-call confirmation modal (on by default for anything with a
+      side effect); FELIX never reports an action as succeeded before
+      the real result comes back.
+- [x] **AI Settings Center**: Provider / Personality / Memory / Tools /
+      Voice / Privacy tabs added to the existing Settings window.
+- [x] **FELIX AI chat UI** flipped from placeholder to available in the
+      module registry: conversation list (new/pin/archive/delete),
+      streaming message bubbles, Stop button, mic input and
+      auto-speak-on-completion via the browser's built-in Web Speech
+      API (feature-detected, no cloud STT/TTS integration this phase).
+- [x] Automated tests: 22 new Rust tests (provider HTTP/SSE parsing and
+      error-mapping against a mocked server, tool-schema invariants,
+      personality prompt construction, memory-relevance scoring) — all
+      passing, plus the existing 17 frontend tests still passing
+      unchanged (zero regressions).
+- [x] Full TypeScript build (`tsc --noEmit`, `vite build`) and full Rust
+      build (`cargo check`) both clean.
+- [x] **Two real bugs found and fixed during interactive verification**
+      (not just unit tests): (1) a zustand selector returning a fresh
+      `[]` literal every call, which caused an infinite re-render loop
+      that crashed the whole app to a blank screen the instant FELIX AI
+      was opened with no messages yet; (2) the "no provider configured"
+      check only ran once per component mount, so adding/activating a
+      provider while the FELIX AI window stayed open in the background
+      left it stuck showing the old notice — fixed by moving that check
+      into the shared `aiStore` and re-running it on every open and
+      after every provider change in Settings.
+
 ## Verified how
 
 See `docs/WINDOWS_BUILD.md`'s "What was already verified" section for the
@@ -117,6 +167,17 @@ way — synthetic `xdotool` clicks, `import` screenshots, and direct SQLite
 reads of the on-disk `.db` file to confirm persistence — and are listed
 there too. **The Windows-specific pieces are architected and
 code-complete, but still need a pass on your actual HP Victus laptop.**
+
+Phase 3's FELIX AI was verified the same interactive way, with one
+important addition: a provider was configured through the real UI (label,
+kind, model, a dummy key), activated, and a real message was sent —
+confirming the full request pipeline actually fires and that a genuine
+network failure (this container's proxy refuses `api.openai.com`, a real
+non-mocked `HTTP 403`) is surfaced to the user as an honest error, not a
+fabricated reply. See `docs/FELIX_AI.md`'s "What's actually verified"
+section for the precise, specific list of what that is and is not — it
+deliberately does not claim a live model response was ever seen, because
+one wasn't (and couldn't be, from this container).
 
 ## Known limitations / honest gaps
 
@@ -135,6 +196,16 @@ code-complete, but still need a pass on your actual HP Victus laptop.**
   API/key and an honest "not configured" placeholder until one is wired
   up — not fabricated), a reduced-motion/accessibility pass, and window
   snapping.
+- **Phase 3**: no real model response has been observed from this
+  container — the OpenAI/Anthropic APIs are outside its network
+  allowlist, so only the failure path (not the success path) is verified
+  end-to-end here. The OS-keychain path of credential storage also
+  cannot be exercised here (no keychain daemon); the encrypted-file
+  fallback it falls back to is tested and is what actually runs in this
+  environment. Both need a pass with a real key on your Windows laptop —
+  see `docs/FELIX_AI.md`'s "What's actually verified" section.
+- Voice (Phase 3) uses the browser's built-in Web Speech API only — no
+  cloud STT/TTS integration, by design (see `docs/FELIX_AI.md`).
 - `npm audit` is clean (0 vulnerabilities) as of this writing.
 
 ## Important architectural decisions
@@ -167,20 +238,46 @@ code-complete, but still need a pass on your actual HP Victus laptop.**
   table's shape turns out wrong once a feature actually uses it, an
   `ALTER TABLE` migration fixes it then — nothing here is a hard
   commitment, just a head start.
+- **AI is backend-mediated, full stop** (Phase 3) — the frontend never
+  calls a provider's HTTPS endpoint or holds an API key; every provider
+  call goes through a Rust `ChatProvider` trait impl. This is the same
+  "Rust owns the outside world" rule the rest of this file's decisions
+  already follow for the filesystem and OS APIs, just extended to the
+  one new thing that talks to the actual internet.
+- **Memory is not conversation history** (Phase 3) — two separate tables,
+  two separate retrieval paths, and sensitive memory categories require
+  explicit approval before use. This was an explicit spec requirement,
+  not an incidental design choice, and it's enforced in the data model
+  (a `sensitive` column), not just in a comment somewhere.
+- **A fixed tool catalog, never arbitrary execution** (Phase 3) — FELIX AI
+  can only call five named, schema-defined tools, each independently
+  enable/disable-able and confirmation-gated. There is no "run this code"
+  or "execute this command" tool, and adding one would be a deliberate,
+  separate decision, not a natural extension of this list.
 
 ## Exact next steps
 
 1. **You**: follow `docs/WINDOWS_BUILD.md` to run `npm install` + `npm run
    tauri:dev` on your HP Victus laptop, and walk the verification
-   checklist there (transparency, tray, autostart, drag feel, the new
-   Phase 2 context menu and widget gallery).
-2. Build the remaining Phase 2 surfaces that were scoped out this round:
+   checklist there (transparency, tray, autostart, drag feel, the Phase 2
+   context menu/widget gallery, and Phase 3's FELIX AI).
+2. **You**: add a real OpenAI or Anthropic API key in Settings → FELIX AI
+   → Provider and confirm a real round trip — streaming tokens, a tool
+   call actually running, and (once a conversation passes 30 messages)
+   the summary firing. None of this could be observed from the cloud
+   container this phase was built in (see `docs/FELIX_AI.md`).
+3. Build the remaining Phase 2 surfaces that were scoped out that round:
    Quick Settings panel, Notification Center, Theme Preview screen,
    Desktop Customization Center.
-3. Begin Phase 5 (Planner + reminders + native notifications) against
+4. Begin Phase 5 (Planner + reminders + native notifications) against
    the `tasks`/`calendar_events`/`reminders`/`habits` tables already
-   created in `0002_future_modules.sql`.
-4. Commission/produce the real Felix character sheet (front, side,
+   created in `0002_future_modules.sql` — note `create_task`/`list_tasks`
+   (Phase 3's AI tools) already read/write the same `tasks` table, so
+   Phase 5's own Planner UI and FELIX AI will share data naturally.
+5. Commission/produce the real Felix character sheet (front, side,
    expressions, poses, seasonal outfits) from the reference photos, and
    wire it into `src/companion/animations.ts` + a new
-   `CompanionArt.tsx` replacing the placeholder renderer.
+   `CompanionArt.tsx` replacing the placeholder renderer. Phase 3 added
+   AI-driven companion reactions (talking/thinking/idle while FELIX AI
+   streams a reply) on top of the existing animation framework, so this
+   slots into the same system without further plumbing.

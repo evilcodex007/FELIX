@@ -18,6 +18,7 @@ const MIGRATIONS: &[(i64, &str)] = &[
     (1, include_str!("../../migrations/0001_init.sql")),
     (2, include_str!("../../migrations/0002_future_modules.sql")),
     (3, include_str!("../../migrations/0003_window_state_memory.sql")),
+    (4, include_str!("../../migrations/0004_felix_ai.sql")),
 ];
 ```
 
@@ -26,7 +27,7 @@ file and a new entry in `MIGRATIONS` instead — this is what makes
 `get_db_info`'s `schemaVersion` (visible in Settings → About) meaningful
 across upgrades.
 
-Verified in this build: a fresh run applies all three migrations and
+Verified in this build: a fresh run applies all four migrations and
 creates every table (see `docs/WINDOWS_BUILD.md`'s verification log).
 
 ## 0001_init.sql — Phase 1 (active)
@@ -80,6 +81,29 @@ server-side) except pure log tables (`habit_logs`, `water_logs`,
 since they're append-only and never referenced by other rows. Foreign
 keys use `ON DELETE CASCADE` where a child row is meaningless without its
 parent (e.g. `subtasks` without their `task`).
+
+## 0004_felix_ai.sql — Phase 3 (active)
+
+Extends the `ai_conversations`/`ai_messages`/`ai_memories` tables created
+(but unused) by `0002_future_modules.sql`, and adds new tables. Full
+design rationale in `docs/FELIX_AI.md`; schema summary:
+
+| Table | Purpose |
+|---|---|
+| `ai_provider_configs` | Non-secret provider config: kind (`openai-compatible` / `anthropic-compatible`), label, endpoint, model, temperature, max tokens, streaming flag, `has_credential` (the key itself lives in the OS credential store, never here), `is_active`. |
+| `ai_personality_profiles` | Named personality profiles: 8 trait sliders (0–1), a style preset, optional preferred name, `is_active`. |
+| `ai_conversations` (extended) | `+pinned`, `+archived`, `+personality_profile_id`, `+summary` (rolling summary of older turns once a conversation exceeds 30 messages). |
+| `ai_messages` (extended) | `+status` (`streaming`/`complete`/`error`/`cancelled`), `+error_message`, `+provider_id`, `+model`. |
+| `ai_memories` (extended) | `+last_accessed_at`, `+confidence`, `+pinned`, `+sensitive` (requires explicit consent before use/retrieval), `+embedding` (JSON float array, nullable). |
+| `ai_tool_permissions` | One row per tool id: `enabled`, `requires_confirmation`. |
+| `ai_tool_executions` | Audit log of every tool call attempt: arguments, result, status (`pending`/`confirmed`/`denied`/`succeeded`/`failed`), error. |
+| `ai_voice_preferences` | Single-row (`id = 1`) table: STT/TTS enabled, selected voice, speech rate, push-to-talk. |
+| `ai_attachments` | Metadata for files attached to a conversation (name, type, size) — the files themselves are not duplicated into SQLite. |
+
+As with every other table in this database, **no table above ever stores
+an API key** — `ai_provider_configs.has_credential` is a boolean; the key
+lives in `src-tauri/src/ai/credentials.rs`'s OS-credential-store (or
+encrypted-file-fallback) path, entirely outside this file.
 
 ## Rust ↔ TypeScript type parity
 

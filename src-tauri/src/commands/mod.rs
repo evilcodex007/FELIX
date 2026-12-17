@@ -1,3 +1,4 @@
+pub mod ai;
 pub mod companion;
 pub mod settings;
 pub mod system;

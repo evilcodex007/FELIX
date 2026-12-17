@@ -1,6 +1,7 @@
 // Prevents an additional console window from appearing on Windows in release builds.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod ai;
 mod commands;
 mod db;
 mod state;
@@ -50,9 +51,12 @@ fn main() {
                 )
             };
 
+            let ai_runtime = ai::AiRuntime::new(&app_data_dir);
+
             app.manage(AppState {
                 db: database,
                 close_to_tray: AtomicBool::new(close_to_tray),
+                ai: ai_runtime,
             });
 
             tray::build_tray(app.handle())?;
@@ -114,6 +118,41 @@ fn main() {
             commands::system::get_app_version,
             commands::system::get_db_info,
             commands::system::minimize_to_tray,
+            commands::ai::get_provider_configs,
+            commands::ai::save_provider_config,
+            commands::ai::delete_provider_config,
+            commands::ai::set_active_provider,
+            commands::ai::test_provider_connection,
+            commands::ai::get_personality_profiles,
+            commands::ai::get_style_presets,
+            commands::ai::save_personality_profile,
+            commands::ai::set_active_personality,
+            commands::ai::delete_personality_profile,
+            commands::ai::list_ai_conversations,
+            commands::ai::search_ai_conversations,
+            commands::ai::create_ai_conversation,
+            commands::ai::rename_ai_conversation,
+            commands::ai::set_ai_conversation_pinned,
+            commands::ai::set_ai_conversation_archived,
+            commands::ai::delete_ai_conversation,
+            commands::ai::list_ai_messages,
+            commands::ai::delete_ai_message,
+            commands::ai::get_tool_permissions,
+            commands::ai::set_tool_permission,
+            commands::ai::get_tool_catalog,
+            commands::ai::confirm_tool_execution,
+            commands::ai::report_tool_action_result,
+            commands::ai::list_ai_memories,
+            commands::ai::search_ai_memories,
+            commands::ai::get_memory_categories,
+            commands::ai::create_ai_memory,
+            commands::ai::update_ai_memory,
+            commands::ai::delete_ai_memory,
+            commands::ai::delete_ai_memory_category,
+            commands::ai::get_voice_preferences,
+            commands::ai::save_voice_preferences,
+            commands::ai::cancel_ai_message,
+            commands::ai::send_ai_message,
         ])
         .run(tauri::generate_context!())
         .expect("error while running the FELIX application");

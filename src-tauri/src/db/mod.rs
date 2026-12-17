@@ -11,6 +11,7 @@ const MIGRATIONS: &[(i64, &str)] = &[
     (1, include_str!("../../migrations/0001_init.sql")),
     (2, include_str!("../../migrations/0002_future_modules.sql")),
     (3, include_str!("../../migrations/0003_window_state_memory.sql")),
+    (4, include_str!("../../migrations/0004_felix_ai.sql")),
 ];
 
 pub struct Database {
@@ -59,7 +60,7 @@ impl Database {
     }
 }
 
-fn run_migrations(conn: &mut Connection) -> Result<(), DbError> {
+pub(crate) fn run_migrations(conn: &mut Connection) -> Result<(), DbError> {
     conn.execute_batch(
         "CREATE TABLE IF NOT EXISTS schema_migrations (
             version INTEGER PRIMARY KEY,

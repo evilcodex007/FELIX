@@ -253,4 +253,33 @@ creates the full schema for every future module (tasks, books,
 music_tracks, ai_conversations, ...) so later phases are additive. A
 third, Phase 2 migration (`0003_window_state_memory.sql`) adds
 `window_states.is_open` so a closed window's last rect can be kept
-instead of deleted.
+instead of deleted. A fourth, Phase 3 migration
+(`0004_felix_ai.sql`) adds the full FELIX AI schema — see
+`docs/FELIX_AI.md` and `docs/DATABASE.md`.
+
+## FELIX AI (Phase 3)
+
+Full design, data flow, and what is/isn't verifiable in this environment
+live in **`docs/FELIX_AI.md`**. In short, relative to the layering above:
+
+- `src-tauri/src/ai/` is a new backend-only module: provider trait +
+  OpenAI/Anthropic implementations, SSE parsing, credential storage,
+  conversation/memory/personality/tool data access. None of it is
+  reachable from the frontend except through `src-tauri/src/commands/ai.rs`'s
+  Tauri commands — the frontend never holds an API key or calls a
+  provider's HTTPS endpoint directly, the same "Rust owns the outside
+  world" rule every other module in this architecture already follows
+  (compare `services/db.ts`, `services/system.ts`).
+- `src/modules/felix-ai/` and `src/stores/aiStore.ts` follow the same
+  module/store pattern as every other app in `src/modules/` — `AiId`
+  flips from `"placeholder"` to `"available"` in `registry.ts` exactly as
+  the "Adding a new module" section above describes.
+- `src/modules/settings/AiSettingsSection.tsx` is additive to the
+  existing `SettingsModule.tsx`, the same way Phase 2's Dock/Desktop
+  sections were — it reuses that file's exported `Section`/`Toggle`
+  primitives rather than inventing new ones.
+- The desktop tool-calling bridge (`src/modules/felix-ai/ToolBridge.tsx`)
+  is the one new cross-cutting piece: it lets the AI call into
+  `windowStore`, `themeStore`, and `settingsStore` the same way a human
+  clicking the dock or Settings would, gated by the same permission model
+  described in `docs/FELIX_AI.md`.

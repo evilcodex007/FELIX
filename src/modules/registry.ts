@@ -25,7 +25,7 @@ export const APP_REGISTRY: Record<AppId, AppDefinition> = {
     description: "Your personal AI companion.",
     defaultSize: { width: 820, height: 640 },
     minSize: { width: 420, height: 400 },
-    status: "placeholder",
+    status: "available",
     phase: 7,
   },
   books: {

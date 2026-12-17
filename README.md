@@ -2,13 +2,16 @@
 
 A native Windows desktop application: a themed, interactive desktop
 environment with a floating-window manager, a customizable dock, an
-animated anime companion, and a growing set of personal-life modules
-(Planner, Books, Music, FELIX AI, Stray Kids, Arcade, Study Studio,
-Creative Studio, Instruments).
+animated anime companion, a personalized cloud-AI companion with memory
+and voice, and a growing set of personal-life modules (Planner, Books,
+Music, Stray Kids, Arcade, Study Studio, Creative Studio, Instruments).
 
-This is **Phase 1 + Phase 2 (desktop refinement)** of a multi-phase
-build — see `DEVELOPMENT_STATUS.md` for exactly what's implemented vs.
-architected-but-pending, and `ARCHITECTURE.md` for how it fits together.
+This is **Phase 1 + Phase 2 (desktop refinement) + Phase 3 (FELIX AI —
+the intelligence engine)** of a multi-phase build — see
+`DEVELOPMENT_STATUS.md` for exactly what's implemented vs.
+architected-but-pending, `ARCHITECTURE.md` for how it fits together, and
+`docs/FELIX_AI.md` / `docs/PRIVACY_AND_SECURITY.md` for the AI
+companion specifically.
 
 ## What's real right now
 
@@ -34,6 +37,17 @@ architected-but-pending, and `ARCHITECTURE.md` for how it fits together.
 - A **live theme-switching system** (9 themes registered; 2 fully
   designed, 7 honest functional placeholders for later phases).
 - **System tray** and **Windows startup** integration.
+- **FELIX AI (Phase 3)**: a real, backend-mediated chat companion over
+  your own OpenAI- or Anthropic-compatible API key — streaming replies,
+  persistent long-term memory kept separate from conversation history
+  (with explicit consent required for sensitive categories), an
+  8-trait personality system, a small permissioned set of desktop
+  actions it can take (with confirmation prompts by default), and voice
+  input/output via the browser's built-in speech APIs. Your API key
+  lives in your OS's secure credential store, never in this app's
+  database. If a request to your provider fails, you see the real error
+  — FELIX never fabricates a reply. See `docs/FELIX_AI.md` and
+  `docs/PRIVACY_AND_SECURITY.md`.
 
 ## Quick start
 
@@ -69,6 +83,11 @@ machine** — this container cannot produce a `.msi`/`.exe`.
 - [`docs/DATABASE.md`](./docs/DATABASE.md) — full SQLite schema reference.
 - [`docs/WINDOWS_BUILD.md`](./docs/WINDOWS_BUILD.md) — what was verified
   where, and how to build/test on your Windows 11 laptop.
+- [`docs/FELIX_AI.md`](./docs/FELIX_AI.md) — FELIX AI's architecture,
+  how to configure a provider, and exactly what is/isn't verified in
+  this build environment.
+- [`docs/PRIVACY_AND_SECURITY.md`](./docs/PRIVACY_AND_SECURITY.md) —
+  plain-language explanation of what leaves your device, when, and why.
 
 ## Project layout
 
