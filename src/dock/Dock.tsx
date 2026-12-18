@@ -19,7 +19,11 @@ export function Dock() {
     <div className={dockContainerClass(dockPosition)} data-felix-surface>
       <div
         className={dockInnerFlexClass(dockPosition)}
-        style={{ background: "var(--felix-dock-bg)", border: "1px solid var(--felix-dock-border)" }}
+        style={{
+          background: "var(--felix-dock-bg)",
+          border: "1px solid var(--felix-dock-border)",
+          boxShadow: "var(--felix-shadow-elevated), inset 0 1px 0 rgba(255,255,255,0.08)",
+        }}
       >
         {DOCK_APP_ORDER.map((appId) => {
           const app = APP_REGISTRY[appId];

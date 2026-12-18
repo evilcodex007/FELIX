@@ -1,0 +1,64 @@
+<svg width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="spSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2a3a2e"/>
+      <stop offset="55%" stop-color="#355440"/>
+      <stop offset="100%" stop-color="#16271d"/>
+    </linearGradient>
+    <radialGradient id="spSun" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f4ebdd" stop-opacity="0.85"/>
+      <stop offset="60%" stop-color="#e7b7c4" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#e7b7c4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="spHillFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3d6b4c"/>
+      <stop offset="100%" stop-color="#244933"/>
+    </linearGradient>
+    <linearGradient id="spHillNear" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2a5138"/>
+      <stop offset="100%" stop-color="#173423"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1920" height="1080" fill="url(#spSky)"/>
+  <circle cx="1500" cy="260" r="260" fill="url(#spSun)"/>
+  <circle cx="1500" cy="260" r="70" fill="#f4ebdd" opacity="0.9"/>
+
+  <path d="M0 680 Q 320 600 640 670 T 1280 650 T 1920 670 L1920 1080 L0 1080 Z" fill="url(#spHillFar)"/>
+
+  <!-- blossom tree -->
+  <g>
+    <path d="M300 1040 L300 820 Q280 790 250 780 M300 860 Q330 830 370 822 M300 900 Q270 880 240 870" stroke="#4a3528" stroke-width="7" fill="none"/>
+    <g fill="#f3cdd8">
+      <circle cx="250" cy="780" r="22"/>
+      <circle cx="300" cy="760" r="26"/>
+      <circle cx="350" cy="778" r="20"/>
+      <circle cx="370" cy="822" r="18"/>
+      <circle cx="240" cy="870" r="18"/>
+      <circle cx="220" cy="760" r="14"/>
+    </g>
+  </g>
+
+  <path d="M0 840 Q 400 770 800 830 T 1920 820 L1920 1080 L0 1080 Z" fill="url(#spHillNear)"/>
+
+  <!-- flower dots / meadow -->
+  <g fill="#f3cdd8" opacity="0.85">
+    <circle cx="520" cy="960" r="4"/>
+    <circle cx="640" cy="990" r="3.4"/>
+    <circle cx="820" cy="950" r="4"/>
+    <circle cx="1020" cy="1000" r="3.4"/>
+    <circle cx="1220" cy="960" r="4"/>
+    <circle cx="1420" cy="1010" r="3.4"/>
+    <circle cx="1620" cy="970" r="4"/>
+    <circle cx="760" cy="1030" r="3"/>
+    <circle cx="1120" cy="1040" r="3"/>
+  </g>
+  <g fill="#f4ebdd" opacity="0.7">
+    <circle cx="560" cy="950" r="2.4"/>
+    <circle cx="880" cy="965" r="2.4"/>
+    <circle cx="1260" cy="945" r="2.4"/>
+    <circle cx="1560" cy="990" r="2.4"/>
+  </g>
+
+  <rect x="0" y="1000" width="1920" height="80" fill="#4c9a6a" opacity="0.1"/>
+</svg>

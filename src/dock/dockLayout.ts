@@ -17,6 +17,6 @@ export function dockContainerClass(position: DockPosition): string {
 
 export function dockInnerFlexClass(position: DockPosition): string {
   return position === "left" || position === "right"
-    ? "flex flex-col items-end gap-2 px-2.5 py-3 rounded-3xl backdrop-blur-xl shadow-dock"
-    : "flex items-end gap-2 px-3 py-2.5 rounded-3xl backdrop-blur-xl shadow-dock";
+    ? "flex flex-col items-end gap-2 px-2.5 py-3 rounded-[26px] backdrop-blur-xl shadow-dock animate-fade-in-up"
+    : "flex items-end gap-2 px-3 py-2.5 rounded-[26px] backdrop-blur-xl shadow-dock animate-fade-in-up";
 }
