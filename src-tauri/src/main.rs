@@ -4,6 +4,9 @@
 mod ai;
 mod commands;
 mod db;
+mod lifeos_types;
+mod recurrence;
+mod reminder_scheduler;
 mod state;
 mod tray;
 mod types;
@@ -60,6 +63,8 @@ fn main() {
             });
 
             tray::build_tray(app.handle())?;
+
+            reminder_scheduler::spawn(app.handle().clone());
 
             // Place the companion in the bottom-right corner of whichever
             // monitor the main window opened on, with a small margin —
@@ -153,6 +158,54 @@ fn main() {
             commands::ai::save_voice_preferences,
             commands::ai::cancel_ai_message,
             commands::ai::send_ai_message,
+            commands::lifeos_tasks::list_tasks,
+            commands::lifeos_tasks::save_task,
+            commands::lifeos_tasks::delete_task,
+            commands::lifeos_calendar::list_calendar_events,
+            commands::lifeos_calendar::list_calendar_occurrences,
+            commands::lifeos_calendar::save_calendar_event,
+            commands::lifeos_calendar::delete_calendar_event,
+            commands::lifeos_habits::list_habits,
+            commands::lifeos_habits::save_habit,
+            commands::lifeos_habits::delete_habit,
+            commands::lifeos_habits::list_habit_logs,
+            commands::lifeos_habits::toggle_habit_log,
+            commands::lifeos_wellness::list_water_logs,
+            commands::lifeos_wellness::add_water_log,
+            commands::lifeos_wellness::delete_water_log,
+            commands::lifeos_wellness::list_workout_logs,
+            commands::lifeos_wellness::add_workout_log,
+            commands::lifeos_wellness::delete_workout_log,
+            commands::lifeos_skincare::list_skincare_routines,
+            commands::lifeos_skincare::save_skincare_routine,
+            commands::lifeos_skincare::delete_skincare_routine,
+            commands::lifeos_skincare::list_routine_completions,
+            commands::lifeos_skincare::save_routine_completion,
+            commands::lifeos_study::list_study_subjects,
+            commands::lifeos_study::save_study_subject,
+            commands::lifeos_study::delete_study_subject,
+            commands::lifeos_study::list_assignments,
+            commands::lifeos_study::save_assignment,
+            commands::lifeos_study::delete_assignment,
+            commands::lifeos_study::list_study_sessions,
+            commands::lifeos_study::add_study_session,
+            commands::lifeos_reminders::list_reminders,
+            commands::lifeos_reminders::save_reminder,
+            commands::lifeos_reminders::delete_reminder,
+            commands::lifeos_reminders::snooze_reminder,
+            commands::lifeos_reminders::list_notifications,
+            commands::lifeos_reminders::mark_notification_read,
+            commands::lifeos_reminders::dismiss_notification,
+            commands::lifeos_reminders::mark_all_notifications_read,
+            commands::lifeos_journal::list_journal_entries,
+            commands::lifeos_journal::save_journal_entry,
+            commands::lifeos_journal::delete_journal_entry,
+            commands::lifeos_goals::list_goals,
+            commands::lifeos_goals::save_goal,
+            commands::lifeos_goals::delete_goal,
+            commands::lifeos_settings::get_lifeos_settings,
+            commands::lifeos_settings::save_lifeos_settings,
+            commands::lifeos_analytics::get_productivity_summary,
         ])
         .run(tauri::generate_context!())
         .expect("error while running the FELIX application");

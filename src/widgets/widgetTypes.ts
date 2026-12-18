@@ -1,5 +1,16 @@
 /** Every desktop widget kind registers itself under one of these ids. */
-export type WidgetType = "clock" | "date" | "quote";
+export type WidgetType =
+  | "clock"
+  | "date"
+  | "quote"
+  | "today-schedule"
+  | "task-progress"
+  | "habit-tracker"
+  | "water-tracker"
+  | "next-reminder"
+  | "study-timer"
+  | "monthly-calendar"
+  | "weekly-goals";
 
 export interface WidgetInstance {
   id: string;

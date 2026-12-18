@@ -19,6 +19,7 @@ const MIGRATIONS: &[(i64, &str)] = &[
     (2, include_str!("../../migrations/0002_future_modules.sql")),
     (3, include_str!("../../migrations/0003_window_state_memory.sql")),
     (4, include_str!("../../migrations/0004_felix_ai.sql")),
+    (5, include_str!("../../migrations/0005_lifeos.sql")),
 ];
 ```
 
@@ -27,7 +28,7 @@ file and a new entry in `MIGRATIONS` instead — this is what makes
 `get_db_info`'s `schemaVersion` (visible in Settings → About) meaningful
 across upgrades.
 
-Verified in this build: a fresh run applies all four migrations and
+Verified in this build: a fresh run applies all five migrations and
 creates every table (see `docs/WINDOWS_BUILD.md`'s verification log).
 
 ## 0001_init.sql — Phase 1 (active)
@@ -104,6 +105,44 @@ As with every other table in this database, **no table above ever stores
 an API key** — `ai_provider_configs.has_credential` is a boolean; the key
 lives in `src-tauri/src/ai/credentials.rs`'s OS-credential-store (or
 encrypted-file-fallback) path, entirely outside this file.
+
+## 0005_lifeos.sql — Phase 4 (active)
+
+Extends the tables `0002_future_modules.sql` already created for the
+Planner/Wellness spec sections (`tasks`, `calendar_events`, `reminders`,
+`habits`, `habit_logs`, `water_logs`, `workout_logs`,
+`skincare_routines`, `journal_entries`) with the columns LIFEOS actually
+needs, and adds the tables that section didn't anticipate. Full design
+rationale in `docs/LIFEOS.md` and `docs/CALENDAR_ARCHITECTURE.md`;
+schema summary:
+
+| Table | Purpose |
+|---|---|
+| `tasks` (extended) | `+due_time`, `+notes`, `+reminder_minutes_before`, `+completed_at`, `+sort_order` (manual drag-reorder). `+updated_at`/`+created_at` already existed from Phase 1. |
+| `calendar_events` (extended) | `+location`, `+timezone` (default `'system'`), `+reminder_minutes_before`, `+updated_at`. Recurrence is **not** a separate table — see `docs/CALENDAR_ARCHITECTURE.md` for why a JSON rule column on the event row itself was chosen instead. |
+| `habits` (extended) | `+schedule_type` (`daily`/`weekdays`/`times_per_week`/`custom_days`, default `'daily'`), `+schedule_days` (JSON weekday array), `+times_per_week`, `+color`, `+icon`, `+notes`, `+archived`, `+paused`, `+sort_order`. Schedule fields live directly on the habit row rather than a separate schedule table — see `docs/LIFEOS.md`. |
+| `workout_logs` (extended) | `+category` (default `'custom'`), `+notes`. |
+| `skincare_routines` (extended) | `+archived`, `+sort_order`. |
+| `skincare_steps` | One row per step in a routine (product name, order) — new table; a routine's steps are a genuine one-to-many, unlike a habit's schedule. |
+| `routine_completions` | One row per `(routine_id, completed_date)` (`UNIQUE` constraint — upserted, not append-only) recording which step ids were checked off that day. |
+| `study_subjects` (extended) | `+exam_date`, `+archived`, `+sort_order`. |
+| `study_topics` | Topics/units within a subject, each with a completion flag — feeds the "which subject needs attention" heuristic in the Study Planner. |
+| `study_sessions` | Append-only log of focus sessions (Pomodoro or manual), linked to an optional subject/topic. |
+| `assignments` | Due work tracked separately from `tasks`, since an assignment has subject/status fields a generic task doesn't. |
+| `reminders` (extended) | `+kind` (`one_time`/`recurring`, default `'one_time'`), `+fire_at`, `+recurrence_rule` (JSON, same shape as calendar recurrence), `+category` (default `'general'`), `+linked_type`/`+linked_id` (optional task/event/habit this reminder is about), `+next_fire_at` (what the scheduler actually polls), `+timezone` (default `'system'`), `+body`, `+updated_at`. |
+| `notification_history` | Every real desktop notification FELIX has fired. `dedupe_key TEXT UNIQUE` is the whole restart-safety mechanism — see `docs/REMINDER_ENGINE.md`. |
+| `productivity_goals` | Daily/weekly/monthly/yearly freeform goals (used by the Yearly Planner's "Yearly goals" card and the dashboard's "Weekly Goals" widget). |
+| `lifeos_settings` | Single-row (`id = 1`) table: water target/serving sizes, exercise weekly goal, quiet hours, Pomodoro durations, dashboard widget order/visibility, journal-AI-context opt-in. Same "one JSON-ish row" pattern as `settings`, for the same reason (trivial to extend without a migration per field). |
+| `journal_entries` (extended) | `+title`, `+tags` (JSON array, default `'[]'`), `+favorite`. `+updated_at` already existed from Phase 1. |
+
+As with `0004_felix_ai.sql`, this migration was validated by chain-applying
+all five `.sql` files in order against a fresh temp database (`sqlite3`
+wasn't available in this container, so this was done via Python's
+`sqlite3` module) before being wired into `main.rs` — the first attempt
+caught a real bug (`tasks` and `journal_entries` already had
+`updated_at` from `0002_future_modules.sql`; the redundant `ALTER TABLE
+... ADD COLUMN updated_at` lines were removed before the second,
+successful run).
 
 ## Rust ↔ TypeScript type parity
 

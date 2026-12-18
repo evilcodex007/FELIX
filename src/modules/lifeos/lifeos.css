@@ -1,0 +1,168 @@
+/* LIFEOS — layered-depth utilities built entirely from the existing
+   --felix-* design tokens (never new hardcoded colors), so every season
+   theme re-skins LIFEOS automatically. See docs/LIFEOS.md. */
+
+.lifeos-root {
+  background: var(--felix-bg-gradient, var(--felix-bg));
+}
+
+/* Three levels of "floating surface" depth, each a touch brighter and
+   more opaque than the last, with a soft inset highlight along the top
+   edge to suggest a beveled, lacquered card rather than a flat div. */
+.lifeos-surface-1 {
+  background: var(--felix-surface);
+  border: 1px solid var(--felix-border);
+  box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.04) inset, 0 12px 28px -16px rgba(0, 0, 0, 0.55);
+}
+.lifeos-surface-2 {
+  background: var(--felix-surface-alt);
+  border: 1px solid var(--felix-border);
+  box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.05) inset, 0 16px 36px -18px rgba(0, 0, 0, 0.6);
+}
+.lifeos-surface-3 {
+  background: var(--felix-widget-bg);
+  border: 1px solid var(--felix-widget-border);
+  box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.06) inset, 0 20px 44px -20px rgba(0, 0, 0, 0.65);
+}
+
+.lifeos-glow {
+  box-shadow: 0 0 0 1px var(--felix-border), 0 0 32px -8px var(--felix-dock-glow, var(--felix-accent));
+}
+
+.lifeos-divider {
+  border-color: var(--felix-border);
+}
+
+.lifeos-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  border: 1px solid var(--felix-border);
+  background: var(--felix-surface-alt);
+  color: var(--felix-text-secondary);
+}
+
+.lifeos-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.55rem 0.8rem;
+  border-radius: 0.75rem;
+  font-size: 0.83rem;
+  color: var(--felix-text-secondary);
+  transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
+}
+.lifeos-nav-item:hover {
+  background: var(--felix-surface-alt);
+  color: var(--felix-text-primary);
+}
+.lifeos-nav-item.active {
+  background: linear-gradient(135deg, var(--felix-primary) 0%, var(--felix-secondary) 100%);
+  color: var(--felix-text-primary);
+  box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.6);
+}
+
+.lifeos-scroll {
+  scrollbar-gutter: stable;
+}
+
+@keyframes lifeos-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.lifeos-fade-up {
+  animation: lifeos-fade-up 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes lifeos-pop {
+  0% {
+    transform: scale(0.92);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.lifeos-pop {
+  animation: lifeos-pop 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes lifeos-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+.lifeos-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--felix-surface-alt) 25%,
+    var(--felix-widget-bg) 50%,
+    var(--felix-surface-alt) 75%
+  );
+  background-size: 200% 100%;
+  animation: lifeos-shimmer 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lifeos-fade-up,
+  .lifeos-pop,
+  .lifeos-skeleton {
+    animation: none !important;
+  }
+}
+
+/* A gently glowing ring used for streaks / completion rings. */
+.lifeos-ring-track {
+  stroke: var(--felix-border);
+}
+.lifeos-ring-progress {
+  stroke: var(--felix-accent);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lifeos-checkbox {
+  appearance: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 0.4rem;
+  border: 1.5px solid var(--felix-border);
+  background: var(--felix-surface-alt);
+  cursor: pointer;
+  position: relative;
+  flex-shrink: 0;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 100ms ease;
+}
+.lifeos-checkbox:checked {
+  background: var(--felix-success);
+  border-color: var(--felix-success);
+}
+.lifeos-checkbox:checked::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 0px;
+  width: 4px;
+  height: 8px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.lifeos-checkbox:active {
+  transform: scale(0.9);
+}

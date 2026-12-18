@@ -1,5 +1,16 @@
 pub mod ai;
 pub mod companion;
+pub mod lifeos_analytics;
+pub mod lifeos_calendar;
+pub mod lifeos_goals;
+pub mod lifeos_habits;
+pub mod lifeos_journal;
+pub mod lifeos_reminders;
+pub mod lifeos_settings;
+pub mod lifeos_skincare;
+pub mod lifeos_study;
+pub mod lifeos_tasks;
+pub mod lifeos_wellness;
 pub mod settings;
 pub mod system;
 pub mod widgets;

@@ -95,6 +95,38 @@ So this isn't "trust me" — here's precisely what ran, and the evidence:
      under a new "Recent" section; the remaining apps render under
      "Available" / "Coming soon" instead of one flat list.
 
+### Phase 4 additions (LIFEOS) — also verified the same way
+
+Full detail in `docs/LIFEOS_TESTING.md`; summary:
+
+   - Migration 5 applies cleanly on a real app launch.
+   - All 11 LIFEOS sections (Dashboard, Yearly Planner, Calendar in all
+     three view modes, Tasks, Habits, Wellness, Skincare, Study Planner,
+     Journal, Notifications, Analytics) render with real, non-
+     placeholder content, confirmed via screenshot.
+   - Both LIFEOS dock entry points (`planner` → Dashboard, `wellness` →
+     Wellness section pre-focused) work.
+   - The Study Planner's Pomodoro timer was started and visibly
+     counted down live (25:00 → 24:59, progress ring advancing), then
+     paused.
+   - The widget gallery lists all 8 new LIFEOS widget types with correct
+     icons; three were added to the desktop and confirmed rendering
+     live data, including the Water Tracker's "+250ml" quick-add button
+     interactively clicked and confirmed updating through a real SQLite
+     round trip.
+   - Two real bugs were found this way and fixed — see
+     `docs/LIFEOS_TESTING.md` for exactly what and how.
+
+**What this Linux run cannot verify for Phase 4** specifically: a real
+Windows toast notification actually appearing on screen for a due
+reminder, surviving an actual app restart without duplicating, and
+quiet hours being honored against the real system clock — this
+container's headless WebKitGTK target has no notification daemon at
+all, so the reminder scheduler's correctness was verified structurally
+(automated tests + manual trace of the dedupe/quiet-hours logic) rather
+than by seeing an OS toast. See `docs/REMINDER_ENGINE.md`'s "Known
+limitations" section.
+
 **What this Linux run cannot verify** (and why the Windows laptop step
 below exists): true window transparency (requires a compositor — Xvfb has
 none, so the companion currently screenshots as an opaque black box
@@ -138,11 +170,11 @@ cd FELIX
 npm install
 ```
 
-Phase 2's work lives on the `phase-2-desktop-refinement` branch until
-it's merged — check it out explicitly if `main` hasn't been updated yet:
+Phase 4's work lives on the `phase-4-lifeos` branch until it's merged —
+check it out explicitly if `main` hasn't been updated yet:
 
 ```bash
-git checkout phase-2-desktop-refinement
+git checkout phase-4-lifeos
 npm install
 ```
 
@@ -196,6 +228,22 @@ hot-reload. You should see:
 - [ ] Ctrl+Space, then typing part of an app's name, narrows the grid;
       an app launched this way shows up under "Recent" next time you
       open the launcher.
+- [ ] **(Phase 4)** Create a reminder a minute or two in the future,
+      then close FELIX entirely (not just to the tray — actually quit)
+      and reopen it before the reminder is due: confirm a real Windows
+      toast notification appears once it fires.
+- [ ] **(Phase 4)** Confirm that same reminder does **not** fire a
+      second toast if you restart FELIX again after it already fired.
+- [ ] **(Phase 4)** Turn on quiet hours covering the current time,
+      create a reminder due right now, and confirm no toast appears
+      until quiet hours end.
+- [ ] **(Phase 4)** Add each of the 8 new LIFEOS desktop widgets from
+      the "Add widget" gallery and confirm each renders real data (not
+      a placeholder) and survives a restart in its saved position.
+- [ ] **(Phase 4)** Start a Pomodoro focus session in Study Planner, let
+      it run a few seconds, and confirm the circular progress ring
+      animates smoothly at native frame rate (not choppy, unlike this
+      container's software-rendered Xvfb screenshots).
 
 ## Building the installer
 
