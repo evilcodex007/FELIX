@@ -91,7 +91,7 @@ export function AppLauncher() {
   const AppTile = ({ app }: { app: (typeof allApps)[number] }) => (
     <button
       onClick={() => launch(app.id)}
-      className="flex flex-col items-center gap-2 p-3 rounded-2xl transition-colors hover:bg-white/5"
+      className="felix-card-hover flex flex-col items-center gap-2 p-3 rounded-2xl transition-colors hover:bg-white/5"
     >
       <div
         className="w-12 h-12 rounded-2xl flex items-center justify-center"
@@ -135,7 +135,11 @@ export function AppLauncher() {
               transition={{ type: "spring", stiffness: 300, damping: 28 }}
               onClick={(e) => e.stopPropagation()}
               className="rounded-3xl p-8 w-[640px] max-w-[90vw] max-h-[80vh] overflow-y-auto"
-              style={{ background: "var(--felix-surface)", border: "1px solid var(--felix-border)" }}
+              style={{
+                background: "var(--felix-surface)",
+                border: "1px solid var(--felix-border)",
+                boxShadow: "var(--felix-shadow-elevated), var(--felix-shadow-inset-line)",
+              }}
             >
               <div className="relative mb-5">
                 <Search

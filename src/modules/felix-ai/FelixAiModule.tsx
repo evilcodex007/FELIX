@@ -14,13 +14,28 @@ const EMPTY_MESSAGES: MessageRecord[] = [];
 function MessageBubble({ message }: { message: MessageRecord }) {
   const isUser = message.role === "user";
   return (
-    <div className={`flex ${isUser ? "justify-end" : "justify-start"} mb-3`}>
+    <div className={`flex items-end gap-2 ${isUser ? "justify-end" : "justify-start"} mb-3 animate-fade-in-up`}>
+      {!isUser && (
+        <div
+          className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-xs font-semibold felix-heading"
+          style={{
+            background: "linear-gradient(135deg, var(--felix-accent) 0%, var(--felix-primary) 100%)",
+            color: "white",
+          }}
+          aria-hidden
+        >
+          F
+        </div>
+      )}
       <div
         className="max-w-[75%] rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap break-words"
         style={{
-          background: isUser ? "var(--felix-accent)" : "var(--felix-surface-alt)",
+          background: isUser
+            ? "linear-gradient(135deg, var(--felix-accent) 0%, var(--felix-primary-hover) 100%)"
+            : "var(--felix-surface-alt)",
           color: isUser ? "white" : "var(--felix-text-primary)",
           border: isUser ? "none" : "1px solid var(--felix-border)",
+          boxShadow: "var(--felix-shadow-soft)",
         }}
       >
         {message.content || (message.status === "streaming" ? "…" : "")}
@@ -54,17 +69,26 @@ function ConversationList() {
       <div className="p-3">
         <button
           onClick={() => newConversation()}
-          className="w-full flex items-center justify-center gap-1.5 text-sm py-2 rounded-lg"
-          style={{ background: "var(--felix-accent)", color: "white" }}
+          className="felix-focus-ring w-full flex items-center justify-center gap-1.5 text-sm py-2 rounded-lg transition-all hover:-translate-y-0.5"
+          style={{
+            background: "linear-gradient(135deg, var(--felix-accent) 0%, var(--felix-primary-hover) 100%)",
+            color: "white",
+            boxShadow: "var(--felix-shadow-soft)",
+          }}
         >
           <Icons.Plus size={14} /> New chat
         </button>
       </div>
       <div className="flex-1 overflow-y-auto px-2 pb-2">
         {conversations.length === 0 && (
-          <p className="text-xs text-center mt-6 px-3" style={{ color: "var(--felix-text-muted)" }}>
-            No conversations yet — say hi to Felix.
-          </p>
+          <div className="felix-empty-state">
+            <div className="felix-empty-state__icon">
+              <Icons.Sparkles size={22} color="var(--felix-accent)" />
+            </div>
+            <p className="text-xs" style={{ color: "var(--felix-text-muted)" }}>
+              No conversations yet — say hi to Felix.
+            </p>
+          </div>
         )}
         {conversations.map((c) => (
           <div

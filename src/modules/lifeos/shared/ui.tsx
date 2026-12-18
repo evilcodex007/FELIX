@@ -3,16 +3,21 @@ import { X, ChevronDown } from "lucide-react";
 
 export function Card({
   level = 1,
+  interactive = false,
   className = "",
   children,
   ...rest
 }: {
   level?: 1 | 2 | 3;
+  interactive?: boolean;
   className?: string;
   children: ReactNode;
 } & React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={`lifeos-surface-${level} rounded-2xl ${className}`} {...rest}>
+    <div
+      className={`lifeos-surface-${level} rounded-2xl ${interactive ? "lifeos-card-interactive" : ""} ${className}`}
+      {...rest}
+    >
       {children}
     </div>
   );
@@ -71,7 +76,7 @@ export function EmptyState({
   return (
     <div className="lifeos-fade-up flex flex-col items-center justify-center text-center gap-3 py-12 px-6">
       <div
-        className="w-14 h-14 rounded-2xl flex items-center justify-center lifeos-surface-2"
+        className="w-14 h-14 rounded-2xl flex items-center justify-center lifeos-surface-2 lifeos-empty-icon"
         style={{ color: "var(--felix-accent)" }}
       >
         <Icon size={26} strokeWidth={1.5} />
@@ -152,7 +157,7 @@ export function PrimaryButton({
 }: ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button
-      className={`px-4 py-2 rounded-xl text-sm font-medium transition-transform active:scale-[0.97] hover:brightness-110 disabled:opacity-50 disabled:pointer-events-none ${className}`}
+      className={`felix-focus-ring px-4 py-2 rounded-xl text-sm font-medium transition-all duration-150 active:scale-[0.97] hover:brightness-110 hover:-translate-y-0.5 disabled:opacity-50 disabled:pointer-events-none ${className}`}
       style={{
         background: "linear-gradient(135deg, var(--felix-primary) 0%, var(--felix-primary-hover) 100%)",
         color: "var(--felix-text-primary)",

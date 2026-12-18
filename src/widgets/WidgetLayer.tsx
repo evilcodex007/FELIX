@@ -68,12 +68,16 @@ export function WidgetLayer() {
             style={{ zIndex: 5 }}
             data-felix-surface
           >
-            <div className="relative">
+            <div className="relative felix-card-hover rounded-[var(--felix-radius-lg)] animate-pop-in">
               <Component />
               <button
                 onClick={() => removeWidget(widget.id)}
                 className="absolute -top-2 -right-2 w-5 h-5 rounded-full items-center justify-center hidden group-hover:flex"
-                style={{ background: "var(--felix-surface)", border: "1px solid var(--felix-border)" }}
+                style={{
+                  background: "var(--felix-surface)",
+                  border: "1px solid var(--felix-border)",
+                  boxShadow: "var(--felix-shadow-soft)",
+                }}
                 aria-label={`Remove ${def.title} widget`}
               >
                 <X size={11} color="var(--felix-text-secondary)" />

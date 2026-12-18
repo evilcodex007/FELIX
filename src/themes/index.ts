@@ -1,15 +1,18 @@
 import type { ThemeDefinition, ThemeId } from "@/types";
 import { christmasTheme } from "./christmas";
 import { minimalDarkTheme } from "./minimal-dark";
+import { halloweenTheme } from "./halloween";
+import { diwaliTheme } from "./diwali";
+import { springTheme } from "./spring";
 import { plannedThemes } from "./planned-themes";
 
 export const THEME_REGISTRY: Record<ThemeId, ThemeDefinition> = {
   christmas: christmasTheme,
   "minimal-dark": minimalDarkTheme,
-  halloween: plannedThemes.halloween!,
-  diwali: plannedThemes.diwali!,
+  halloween: halloweenTheme,
+  diwali: diwaliTheme,
+  spring: springTheme,
   "rainy-days": plannedThemes["rainy-days"]!,
-  spring: plannedThemes.spring!,
   summer: plannedThemes.summer!,
   autumn: plannedThemes.autumn!,
   winter: plannedThemes.winter!,

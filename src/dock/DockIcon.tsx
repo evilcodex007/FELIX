@@ -92,17 +92,19 @@ export function DockIcon({ app, isOpen, isFocused, position, iconSize, onLaunch 
 
       {isOpen && (
         <span
-          className={`absolute w-1.5 h-1.5 rounded-full ${dotPositionClass}`}
-          style={{ background: "var(--felix-accent)" }}
+          className={`absolute w-1.5 h-1.5 rounded-full ${isFocused ? "animate-flicker-glow" : ""} ${dotPositionClass}`}
+          style={{ background: "var(--felix-accent)", boxShadow: "0 0 6px var(--felix-dock-glow)" }}
         />
       )}
 
       <span
-        className={`pointer-events-none absolute opacity-0 group-hover:opacity-100 transition-opacity duration-150 text-xs px-2 py-1 rounded-lg whitespace-nowrap ${tooltipClass}`}
+        className={`felix-focus-ring pointer-events-none absolute opacity-0 scale-95 group-hover:opacity-100 group-hover:scale-100 transition-all duration-150 text-xs px-2.5 py-1.5 rounded-xl whitespace-nowrap ${tooltipClass}`}
         style={{
           background: "var(--felix-surface)",
           color: "var(--felix-text-primary)",
           border: "1px solid var(--felix-border)",
+          boxShadow: "var(--felix-shadow-soft)",
+          fontFamily: "var(--felix-font-display)",
         }}
       >
         {app.title}

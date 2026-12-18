@@ -39,10 +39,43 @@ export default {
           "0%, 100%": { opacity: "1" },
           "50%": { opacity: "0.75" },
         },
+        rainfall: {
+          "0%": { transform: "translateY(-10vh) translateX(0)", opacity: "0" },
+          "8%": { opacity: "0.7" },
+          "100%": { transform: "translateY(110vh) translateX(-12px)", opacity: "0.05" },
+        },
+        drift: {
+          "0%": { transform: "translate(0, -10vh) rotate(0deg)", opacity: "0" },
+          "10%": { opacity: "1" },
+          "50%": { transform: "translate(20px, 50vh) rotate(180deg)" },
+          "100%": { transform: "translate(-10px, 110vh) rotate(360deg)", opacity: "0.15" },
+        },
+        glimmer: {
+          "0%, 100%": { opacity: "0.15", transform: "scale(0.85)" },
+          "50%": { opacity: "0.95", transform: "scale(1.1)" },
+        },
+        "fade-in-up": {
+          "0%": { opacity: "0", transform: "translateY(10px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
+        },
+        "pop-in": {
+          "0%": { opacity: "0", transform: "scale(0.94)" },
+          "100%": { opacity: "1", transform: "scale(1)" },
+        },
+        shimmer: {
+          "0%": { backgroundPosition: "-200% 0" },
+          "100%": { backgroundPosition: "200% 0" },
+        },
       },
       animation: {
         snowfall: "snowfall linear infinite",
         "flicker-glow": "flicker-glow 3s ease-in-out infinite",
+        rainfall: "rainfall linear infinite",
+        drift: "drift ease-in-out infinite",
+        glimmer: "glimmer ease-in-out infinite",
+        "fade-in-up": "fade-in-up 0.5s cubic-bezier(0.16,1,0.3,1) both",
+        "pop-in": "pop-in 0.35s cubic-bezier(0.34,1.56,0.64,1) both",
+        shimmer: "shimmer 2.2s linear infinite",
       },
     },
   },

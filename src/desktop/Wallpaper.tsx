@@ -1,6 +1,7 @@
 import { useThemeStore } from "@/stores/themeStore";
 import { getTheme } from "@/themes";
 import { SnowfallEffect } from "./ambient/SnowfallEffect";
+import { ParticleField } from "./ambient/ParticleField";
 
 /**
  * Renders the active theme's wallpaper image plus its ambient overlay
@@ -25,6 +26,10 @@ export function Wallpaper() {
         draggable={false}
       />
       {theme.ambientEffect === "snowfall" && <SnowfallEffect />}
+      {theme.ambientEffect &&
+        theme.ambientEffect !== "snowfall" && (
+          <ParticleField kind={theme.ambientEffect} color={theme.palette.accent} />
+        )}
     </div>
   );
 }

@@ -43,6 +43,10 @@ export const ANIMATION_CLIPS: Record<CompanionAnimationState, AnimationClip> = {
   celebrating: { state: "celebrating", label: "Celebrating", asset: null, frameCount: 6, fps: 12, loop: false, durationMs: 1800 },
   "hover-reaction": { state: "hover-reaction", label: "Dock Hover Reaction", asset: null, frameCount: 4, fps: 10, loop: false, durationMs: 900 },
   walking: { state: "walking", label: "Walking/Floating Transition", asset: null, frameCount: 4, fps: 8, loop: true, durationMs: null },
+  reading: { state: "reading", label: "Reading", asset: null, frameCount: 3, fps: 4, loop: true, durationMs: null },
+  studying: { state: "studying", label: "Studying", asset: null, frameCount: 3, fps: 4, loop: true, durationMs: null },
+  dancing: { state: "dancing", label: "Dancing", asset: null, frameCount: 6, fps: 10, loop: true, durationMs: null },
+  "listening-music": { state: "listening-music", label: "Listening to Music", asset: null, frameCount: 4, fps: 6, loop: true, durationMs: null },
 };
 
 export function getClip(state: CompanionAnimationState): AnimationClip {
