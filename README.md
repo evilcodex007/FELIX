@@ -107,6 +107,10 @@ machine** — this container cannot produce a `.msi`/`.exe`.
 - [`docs/CALENDAR_ARCHITECTURE.md`](./docs/CALENDAR_ARCHITECTURE.md) —
   the recurrence engine and why calendar times are stored in naive local
   civil time rather than UTC.
+- [`docs/MASCOT_PIPELINE.md`](./docs/MASCOT_PIPELINE.md) — the Felix
+  character brief, today's placeholder art, and the exact seam
+  (`CompanionRenderer.tsx` / `animations.ts`) for swapping in
+  professionally illustrated sprites per pose.
 - [`docs/REMINDER_ENGINE.md`](./docs/REMINDER_ENGINE.md) — how reminders
   survive a restart and never duplicate, and Windows notification
   limitations this container can't verify.

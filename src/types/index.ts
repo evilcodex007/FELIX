@@ -145,7 +145,11 @@ export type CompanionAnimationState =
   | "sad"
   | "celebrating"
   | "hover-reaction"
-  | "walking";
+  | "walking"
+  | "reading"
+  | "studying"
+  | "dancing"
+  | "listening-music";
 
 export interface CompanionPosition {
   x: number;

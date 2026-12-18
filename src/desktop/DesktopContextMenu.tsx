@@ -99,7 +99,7 @@ export function DesktopContextMenu() {
           width: menuWidth,
           background: "var(--felix-surface)",
           border: "1px solid var(--felix-border)",
-          boxShadow: "0 12px 32px rgba(0,0,0,0.4)",
+          boxShadow: "var(--felix-shadow-elevated)",
           color: "var(--felix-text-primary)",
         }}
       >

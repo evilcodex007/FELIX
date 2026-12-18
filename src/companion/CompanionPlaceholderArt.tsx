@@ -1,19 +1,17 @@
 import type { CompanionAnimationState } from "@/types";
 
 /**
- * PLACEHOLDER character art for the anime Felix companion.
+ * Original, non-celebrity anime-inspired character art for the Felix
+ * companion — NOT final illustrated artwork, but a deliberately premium
+ * placeholder: soft layered blonde hair, warm expressive eyes, freckles,
+ * an oversized cozy hoodie and headphones, drawn with gradient shading and
+ * depth rather than flat chibi shapes.
  *
- * This is deliberately NOT final artwork. It exists so the companion
- * window's real engineering — a transparent always-on-top window,
- * dragging, the dock-hover movement system, and the animation-state
- * framework — can be built and tested end-to-end before the character
- * sheet (front/side/expressions/poses/outfits, produced from the
- * reference photos) is painted and dropped into `public/mascot/felix/`.
- *
- * A simple chibi silhouette keeps a consistent blonde-hair / warm-features
- * silhouette so it reads as "Felix" even before final art exists, and the
- * christmas-sweater outfit recolors with the active theme's accent so the
- * seasonal outfit system has something real to switch between today.
+ * This is still a placeholder. The real asset pipeline (CompanionRenderer,
+ * which this file never imports) swaps it for professionally illustrated
+ * transparent PNG/WebP frames the moment `asset` is set in animations.ts —
+ * nothing in the interaction system changes when that happens. See
+ * docs/MASCOT_PIPELINE.md.
  */
 interface Props {
   state: CompanionAnimationState;
@@ -24,99 +22,304 @@ interface Props {
 
 export function CompanionPlaceholderArt({ state, outfit, size, blinking }: Props) {
   const eyesClosed = blinking || state === "sleeping" || state === "sleepy";
+  const eyesHappy = state === "happy" || state === "celebrating" || state === "excited";
+  const eyesWide = state === "surprised";
   const mouthOpen = state === "talking" || state === "surprised" || state === "excited";
-  const armUp = state === "waving" || state === "celebrating";
-  const leaning = state === "sleepy" || state === "sleeping" ? 6 : 0;
-  const sweaterColor = outfit === "christmas-sweater" ? "#8a2c2c" : "#3f4a5c";
-  const sweaterTrim = outfit === "christmas-sweater" ? "#d4a24c" : "#c7cdd6";
+  const mouthSmall = state === "thinking" || state === "sad";
+  const leaning =
+    state === "sleepy" || state === "sleeping" ? 6 : state === "dancing" ? -4 : 0;
+  const bob = state === "dancing" || state === "listening-music" || state === "walking";
+
+  const hoodieBase = outfit === "christmas-sweater" ? "#7a2b32" : "#4a3f63";
+  const hoodieDeep = outfit === "christmas-sweater" ? "#5c1f26" : "#352b4d";
+  const hoodieTrim = outfit === "christmas-sweater" ? "#d7ad65" : "#e3c08a";
+  const headphoneGlow = state === "listening-music";
 
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 200 220"
-      style={{ transform: `rotate(${leaning}deg)`, transition: "transform 0.6s ease" }}
+      viewBox="0 0 200 230"
+      style={{
+        transform: `rotate(${leaning}deg)`,
+        transition: "transform 0.6s ease",
+      }}
     >
-      <ellipse cx="100" cy="206" rx="46" ry="8" fill="rgba(0,0,0,0.25)" />
+      <defs>
+        <radialGradient id="felix-skin" cx="42%" cy="35%" r="70%">
+          <stop offset="0%" stopColor="#ffe9d2" />
+          <stop offset="100%" stopColor="#f6d6b3" />
+        </radialGradient>
+        <linearGradient id="felix-hair" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#f6dfa0" />
+          <stop offset="55%" stopColor="#edca7a" />
+          <stop offset="100%" stopColor="#dcb15c" />
+        </linearGradient>
+        <linearGradient id="felix-hair-dark" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#e9c678" />
+          <stop offset="100%" stopColor="#caa050" />
+        </linearGradient>
+        <linearGradient id="felix-hoodie" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={hoodieBase} />
+          <stop offset="100%" stopColor={hoodieDeep} />
+        </linearGradient>
+      </defs>
 
-      {/* body / sweater */}
+      <ellipse cx="100" cy="214" rx="48" ry="9" fill="rgba(0,0,0,0.28)" />
+
+      {/* ---- back hair volume ---- */}
       <path
-        d="M58 150 Q100 130 142 150 L150 205 Q100 220 50 205 Z"
-        fill={sweaterColor}
-      />
-      <path d="M58 150 Q100 130 142 150 L140 165 Q100 150 60 165 Z" fill={sweaterTrim} />
-
-      {/* arms */}
-      <path
-        d={
-          armUp
-            ? "M58 158 Q30 140 24 108 Q22 100 32 100 Q40 100 42 112 Q48 140 68 160 Z"
-            : "M58 158 Q40 175 44 200 Q50 206 58 198 Q64 178 72 162 Z"
-        }
-        fill={sweaterColor}
-      />
-      <path d="M142 158 Q160 178 156 200 Q150 206 142 198 Q136 178 128 162 Z" fill={sweaterColor} />
-
-      {/* neck */}
-      <rect x="88" y="128" width="24" height="22" rx="8" fill="#f1c7a0" />
-
-      {/* head */}
-      <ellipse cx="100" cy="92" rx="48" ry="46" fill="#fbe2c4" />
-
-      {/* hair back */}
-      <path
-        d="M52 92 Q48 40 100 34 Q152 40 148 92 Q150 70 140 60 Q120 46 100 48 Q80 46 60 60 Q50 70 52 92 Z"
-        fill="#e9c77a"
-      />
-      {/* hair front / fringe */}
-      <path
-        d="M54 78 Q60 44 100 42 Q140 44 146 78 Q130 58 112 62 Q104 54 92 62 Q74 56 54 78 Z"
-        fill="#f2d48f"
+        d="M46 102 Q38 42 100 32 Q162 42 154 102 Q158 72 144 56 Q122 36 100 38 Q78 36 56 56 Q42 72 46 102 Z"
+        fill="url(#felix-hair)"
       />
 
-      {/* eyes */}
+      {/* ---- body / oversized hoodie ---- */}
+      <g style={bob ? { animation: "felix-bob 1.1s ease-in-out infinite" } : undefined}>
+        <path
+          d="M54 148 Q100 126 146 148 L156 212 Q100 230 44 212 Z"
+          fill="url(#felix-hoodie)"
+        />
+        {/* kangaroo pocket */}
+        <path d="M70 182 Q100 192 130 182 L126 206 Q100 214 74 206 Z" fill={hoodieDeep} opacity="0.55" />
+        {/* drawstrings */}
+        <path d="M92 150 L89 176" stroke={hoodieTrim} strokeWidth="2.5" strokeLinecap="round" />
+        <path d="M108 150 L111 176" stroke={hoodieTrim} strokeWidth="2.5" strokeLinecap="round" />
+        <circle cx="89" cy="178" r="2.6" fill={hoodieTrim} />
+        <circle cx="111" cy="178" r="2.6" fill={hoodieTrim} />
+        {/* hood trim + collar */}
+        <path d="M58 150 Q100 170 142 150 Q100 180 58 150 Z" fill={hoodieTrim} opacity="0.9" />
+
+        <ArmsAndAccessories state={state} hoodieBase={hoodieBase} hoodieDeep={hoodieDeep} />
+      </g>
+
+      {/* ---- neck ---- */}
+      <rect x="88" y="130" width="24" height="20" rx="8" fill="url(#felix-skin)" />
+
+      {/* ---- head ---- */}
+      <ellipse cx="100" cy="94" rx="50" ry="48" fill="url(#felix-skin)" />
+
+      {/* ---- freckles ---- */}
+      <g fill="#d99a72" opacity="0.55">
+        <circle cx="70" cy="104" r="1.3" />
+        <circle cx="75" cy="108" r="1.1" />
+        <circle cx="66" cy="110" r="1" />
+        <circle cx="130" cy="104" r="1.3" />
+        <circle cx="125" cy="108" r="1.1" />
+        <circle cx="134" cy="110" r="1" />
+      </g>
+
+      {/* ---- blush ---- */}
+      <ellipse cx="71" cy="106" rx="9" ry="5.5" fill="#f0a692" opacity="0.4" />
+      <ellipse cx="129" cy="106" rx="9" ry="5.5" fill="#f0a692" opacity="0.4" />
+
+      {/* ---- front hair / fluffy layered fringe ---- */}
+      <path
+        d="M50 86 Q46 38 100 36 Q154 38 150 86 Q146 54 128 48 Q132 60 118 58 Q116 46 100 48 Q84 46 82 58 Q68 60 72 48 Q54 54 50 86 Z"
+        fill="url(#felix-hair-dark)"
+      />
+      <path
+        d="M54 80 Q58 50 80 46 Q70 58 76 66 Q64 64 58 72 Q52 76 54 80 Z"
+        fill="url(#felix-hair)"
+      />
+      <path
+        d="M146 80 Q142 50 120 46 Q130 58 124 66 Q136 64 142 72 Q148 76 146 80 Z"
+        fill="url(#felix-hair)"
+      />
+      {/* side locks */}
+      <path d="M48 86 Q40 112 48 136 Q56 118 54 96 Z" fill="url(#felix-hair)" />
+      <path d="M152 86 Q160 112 152 136 Q144 118 146 96 Z" fill="url(#felix-hair)" />
+
+      {/* ---- headphones ---- */}
+      <path
+        d="M40 86 Q40 30 100 28 Q160 30 160 86"
+        fill="none"
+        stroke="#2b2730"
+        strokeWidth="7"
+        strokeLinecap="round"
+      />
+      <g style={headphoneGlow ? { animation: "felix-glow 1.4s ease-in-out infinite" } : undefined}>
+        <circle cx="40" cy="92" r="11" fill="#2b2730" />
+        <circle cx="40" cy="92" r="6" fill={hoodieTrim} opacity="0.9" />
+        <circle cx="160" cy="92" r="11" fill="#2b2730" />
+        <circle cx="160" cy="92" r="6" fill={hoodieTrim} opacity="0.9" />
+      </g>
+
+      {/* ---- eyes ---- */}
       {eyesClosed ? (
         <>
-          <path d="M78 94 Q86 100 94 94" stroke="#3a2a20" strokeWidth="3" fill="none" strokeLinecap="round" />
-          <path d="M106 94 Q114 100 122 94" stroke="#3a2a20" strokeWidth="3" fill="none" strokeLinecap="round" />
+          <path d="M76 96 Q86 103 96 96" stroke="#4a3626" strokeWidth="3.2" fill="none" strokeLinecap="round" />
+          <path d="M104 96 Q114 103 124 96" stroke="#4a3626" strokeWidth="3.2" fill="none" strokeLinecap="round" />
+        </>
+      ) : eyesHappy ? (
+        <>
+          <path d="M74 98 Q84 88 94 98" stroke="#4a3626" strokeWidth="3.4" fill="none" strokeLinecap="round" />
+          <path d="M106 98 Q116 88 126 98" stroke="#4a3626" strokeWidth="3.4" fill="none" strokeLinecap="round" />
         </>
       ) : (
         <>
-          <ellipse cx="85" cy="94" rx="5.5" ry="7" fill="#3a2a20" />
-          <ellipse cx="115" cy="94" rx="5.5" ry="7" fill="#3a2a20" />
-          <circle cx="87" cy="91" r="1.6" fill="#fff" />
-          <circle cx="117" cy="91" r="1.6" fill="#fff" />
+          <ellipse cx="84" cy="98" rx={eyesWide ? 7.5 : 6.5} ry={eyesWide ? 9.5 : 8.5} fill="#5a4330" />
+          <ellipse cx="116" cy="98" rx={eyesWide ? 7.5 : 6.5} ry={eyesWide ? 9.5 : 8.5} fill="#5a4330" />
+          <ellipse cx="84" cy="96" rx={eyesWide ? 6 : 5} ry={eyesWide ? 7.5 : 6.5} fill="#8a6440" />
+          <ellipse cx="116" cy="96" rx={eyesWide ? 6 : 5} ry={eyesWide ? 7.5 : 6.5} fill="#8a6440" />
+          <circle cx="86.5" cy="92" r="1.8" fill="#fff" />
+          <circle cx="118.5" cy="92" r="1.8" fill="#fff" />
+          <circle cx="81.5" cy="100" r="1" fill="#fff" opacity="0.8" />
+          <circle cx="113.5" cy="100" r="1" fill="#fff" opacity="0.8" />
+          {/* lashes */}
+          <path d="M78 90 Q84 87 90 90" stroke="#4a3626" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+          <path d="M110 90 Q116 87 122 90" stroke="#4a3626" strokeWidth="1.4" fill="none" strokeLinecap="round" />
         </>
       )}
 
-      {/* blush */}
-      <ellipse cx="72" cy="108" rx="8" ry="5" fill="#f0a692" opacity="0.55" />
-      <ellipse cx="128" cy="108" rx="8" ry="5" fill="#f0a692" opacity="0.55" />
-
-      {/* mouth */}
+      {/* ---- mouth ---- */}
       {mouthOpen ? (
-        <ellipse cx="100" cy="114" rx="7" ry="6" fill="#7a3b33" />
+        <ellipse cx="100" cy="118" rx="7.5" ry="6.5" fill="#8a4a3f" />
+      ) : mouthSmall ? (
+        <circle cx="100" cy="118" r="2.2" fill="#8a4a3f" />
       ) : (
-        <path d="M90 112 Q100 118 110 112" stroke="#7a3b33" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+        <path d="M91 115 Q100 121 109 115" stroke="#8a4a3f" strokeWidth="2.6" fill="none" strokeLinecap="round" />
       )}
 
-      {/* "Zzz" while asleep */}
+      {/* ---- state overlays ---- */}
       {state === "sleeping" && (
-        <text x="140" y="48" fontSize="18" fill="#d4a24c" fontFamily="sans-serif">
+        <text x="142" y="44" fontSize="18" fill="#d7ad65" fontFamily="ui-serif, serif" fontStyle="italic">
           Z z
         </text>
       )}
+      {state === "listening-music" && (
+        <text x="134" y="40" fontSize="22" fill="#d7ad65" fontFamily="ui-serif, serif">
+          ♪
+        </text>
+      )}
+      {(state === "celebrating" || state === "dancing") && (
+        <g fill="#d7ad65" opacity="0.85">
+          <circle cx="36" cy="46" r="3" />
+          <circle cx="164" cy="50" r="2.4" />
+          <circle cx="150" cy="30" r="2" />
+          <circle cx="50" cy="28" r="2" />
+        </g>
+      )}
+      {state === "surprised" && (
+        <ellipse cx="146" cy="76" rx="3" ry="5" fill="#cfe4f0" opacity="0.8" />
+      )}
+      {state === "sad" && (
+        <ellipse cx="90" cy="110" rx="2" ry="4" fill="#a8d4e8" opacity="0.8" />
+      )}
 
-      <text
-        x="100"
-        y="216"
-        textAnchor="middle"
-        fontSize="7"
-        fill="rgba(255,255,255,0.35)"
-        fontFamily="monospace"
-      >
-        PLACEHOLDER ART
-      </text>
+      <style>{`
+        @keyframes felix-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+        @keyframes felix-glow { 0%,100% { opacity: 1; } 50% { opacity: 0.55; } }
+      `}</style>
     </svg>
   );
+}
+
+/** Pose-specific arms + held accessories, layered over the finished hoodie body. */
+function ArmsAndAccessories({
+  state,
+  hoodieBase,
+  hoodieDeep,
+}: {
+  state: CompanionAnimationState;
+  hoodieBase: string;
+  hoodieDeep: string;
+}) {
+  const sleeve = hoodieBase;
+
+  switch (state) {
+    case "waving":
+    case "hover-reaction":
+      return (
+        <>
+          <path d="M58 158 Q28 142 20 106 Q18 98 28 98 Q37 98 40 110 Q46 140 68 160 Z" fill={sleeve} />
+          <path d="M142 158 Q160 178 156 200 Q150 206 142 198 Q136 178 128 162 Z" fill={sleeve} />
+        </>
+      );
+    case "celebrating":
+    case "excited":
+      return (
+        <>
+          <path d="M60 156 Q34 128 30 92 Q29 84 38 86 Q46 88 47 100 Q52 130 72 158 Z" fill={sleeve} />
+          <path d="M140 156 Q166 128 170 92 Q171 84 162 86 Q154 88 153 100 Q148 130 128 158 Z" fill={sleeve} />
+        </>
+      );
+    case "dancing":
+      return (
+        <>
+          <path d="M58 158 Q30 150 26 118 Q25 110 34 110 Q42 110 44 122 Q48 146 68 160 Z" fill={sleeve} />
+          <path d="M142 158 Q168 136 166 100 Q166 92 157 93 Q149 95 149 106 Q148 134 128 158 Z" fill={sleeve} />
+        </>
+      );
+    case "thinking":
+      return (
+        <>
+          <path d="M60 158 Q50 130 70 112 Q78 106 82 114 Q86 122 78 128 Q68 136 72 160 Z" fill={sleeve} />
+          <path d="M142 158 Q160 178 156 200 Q150 206 142 198 Q136 178 128 162 Z" fill={sleeve} />
+        </>
+      );
+    case "sad":
+      return (
+        <>
+          <path d="M58 158 Q48 182 52 206 Q58 210 62 202 Q64 182 70 164 Z" fill={sleeve} />
+          <path d="M142 158 Q152 182 148 206 Q142 210 138 202 Q136 182 130 164 Z" fill={sleeve} />
+        </>
+      );
+    case "working":
+      return (
+        <>
+          <rect x="78" y="178" width="44" height="26" rx="4" fill="#2b2730" opacity="0.85" />
+          <rect x="82" y="182" width="36" height="16" rx="2" fill="#6ba6c9" opacity="0.65" />
+          <path d="M58 158 Q48 178 60 192 Q68 198 76 190 Q70 176 72 162 Z" fill={sleeve} />
+          <path d="M142 158 Q152 178 140 192 Q132 198 124 190 Q130 176 128 162 Z" fill={sleeve} />
+        </>
+      );
+    case "reading":
+      return (
+        <>
+          <path d="M62 170 L60 196 Q80 206 100 200 Q100 186 96 176 Z" fill="#d7ad65" opacity="0.9" />
+          <path d="M138 170 L140 196 Q120 206 100 200 Q100 186 104 176 Z" fill="#c79a56" opacity="0.9" />
+          <rect x="94" y="178" width="12" height="20" fill="#f4ebdd" opacity="0.8" />
+          <path d="M58 158 Q50 176 62 190 Q68 194 74 186 Q70 172 72 162 Z" fill={sleeve} />
+          <path d="M142 158 Q150 176 138 190 Q132 194 126 186 Q130 172 128 162 Z" fill={sleeve} />
+        </>
+      );
+    case "studying":
+      return (
+        <>
+          <rect x="72" y="182" width="56" height="18" rx="2" fill="#f4ebdd" opacity="0.85" />
+          <line x1="100" y1="182" x2="100" y2="200" stroke="#d7ad65" strokeWidth="1.5" />
+          <path d="M58 158 Q50 178 62 192 Q68 196 74 188 Q70 174 72 162 Z" fill={sleeve} />
+          <path d="M142 158 Q150 176 142 188 Q150 180 152 170 Q150 162 142 160 Z" fill={sleeve} />
+          <line x1="150" y1="166" x2="156" y2="160" stroke="#8a6440" strokeWidth="2.4" strokeLinecap="round" />
+        </>
+      );
+    case "walking":
+      return (
+        <>
+          <path d="M58 158 Q42 170 40 192 Q44 198 52 192 Q58 178 70 164 Z" fill={sleeve} />
+          <path d="M142 158 Q158 170 160 192 Q156 198 148 192 Q142 178 130 164 Z" fill={sleeve} />
+        </>
+      );
+    case "sleeping":
+    case "sleepy":
+      return (
+        <>
+          <path d="M60 160 Q80 172 100 168 Q120 172 140 160 L136 184 Q100 196 64 184 Z" fill={hoodieDeep} opacity="0.5" />
+        </>
+      );
+    case "listening-music":
+      return (
+        <>
+          <path d="M58 158 Q46 172 52 192 Q58 198 66 190 Q66 176 72 164 Z" fill={sleeve} />
+          <path d="M142 158 Q154 172 148 192 Q142 198 134 190 Q134 176 128 164 Z" fill={sleeve} />
+        </>
+      );
+    default:
+      return (
+        <>
+          <path d="M58 158 Q42 176 46 200 Q52 206 58 198 Q62 180 70 162 Z" fill={sleeve} />
+          <path d="M142 158 Q158 176 154 200 Q148 206 142 198 Q138 180 130 162 Z" fill={sleeve} />
+        </>
+      );
+  }
 }

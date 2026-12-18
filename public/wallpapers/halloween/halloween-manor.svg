@@ -1,0 +1,73 @@
+<svg width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="hwMoon" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#e7d3f2" stop-opacity="0.9"/>
+      <stop offset="60%" stop-color="#8a5bb0" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#8a5bb0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hwHillFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3a1f4d"/>
+      <stop offset="100%" stop-color="#241233"/>
+    </linearGradient>
+    <linearGradient id="hwHillNear" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1c0f28"/>
+      <stop offset="100%" stop-color="#110a18"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1920" height="1080" fill="#160a1f"/>
+
+  <g fill="#e7d3f2" opacity="0.45">
+    <circle cx="140" cy="100" r="1.4"/>
+    <circle cx="300" cy="150" r="1"/>
+    <circle cx="520" cy="80" r="1.4"/>
+    <circle cx="700" cy="160" r="1"/>
+    <circle cx="920" cy="60" r="1.4"/>
+    <circle cx="1120" cy="130" r="1"/>
+    <circle cx="1340" cy="70" r="1.4"/>
+    <circle cx="1560" cy="140" r="1"/>
+    <circle cx="1780" cy="90" r="1.4"/>
+  </g>
+
+  <circle cx="1540" cy="210" r="240" fill="url(#hwMoon)"/>
+  <circle cx="1540" cy="210" r="76" fill="#e7d3f2"/>
+  <circle cx="1560" cy="190" r="10" fill="#8a5bb0" opacity="0.3"/>
+  <circle cx="1520" cy="230" r="6" fill="#8a5bb0" opacity="0.25"/>
+
+  <!-- bats -->
+  <g fill="#0d0714" opacity="0.8">
+    <path d="M300 180 Q320 165 335 178 Q340 168 350 178 Q340 182 335 190 Q325 182 315 190 Q310 182 300 180 Z"/>
+    <path d="M420 240 Q438 227 452 238 Q456 229 465 238 Q456 242 452 249 Q443 242 434 249 Q430 242 420 240 Z"/>
+    <path d="M1180 150 Q1198 137 1212 148 Q1216 139 1225 148 Q1216 152 1212 159 Q1203 152 1194 159 Q1190 152 1180 150 Z"/>
+  </g>
+
+  <!-- gnarled dead trees -->
+  <g stroke="#120a1a" stroke-width="6" fill="none" opacity="0.9">
+    <path d="M220 1080 L230 860 Q210 830 180 820 M230 860 Q250 835 280 828 M230 900 Q200 880 190 860"/>
+    <path d="M1700 1080 L1690 840 Q1670 805 1630 795 M1690 840 Q1715 812 1750 804"/>
+  </g>
+
+  <path d="M0 740 Q 320 640 640 720 T 1280 700 T 1920 720 L1920 1080 L0 1080 Z" fill="url(#hwHillFar)"/>
+
+  <!-- manor silhouette -->
+  <g fill="#1c0f28">
+    <rect x="860" y="640" width="200" height="180" />
+    <polygon points="860,640 960,560 1060,640" />
+    <rect x="940" y="700" width="40" height="70" fill="#d4913c" opacity="0.65"/>
+    <rect x="900" y="680" width="18" height="26" fill="#d4913c" opacity="0.55"/>
+    <rect x="1000" y="680" width="18" height="26" fill="#d4913c" opacity="0.55"/>
+    <rect x="945" y="545" width="10" height="34"/>
+  </g>
+
+  <path d="M0 860 Q 400 790 800 850 T 1920 840 L1920 1080 L0 1080 Z" fill="url(#hwHillNear)"/>
+
+  <!-- jack-o-lanterns -->
+  <g>
+    <circle cx="260" cy="950" r="20" fill="#d4913c"/>
+    <path d="M250 945 L256 953 L262 945 M268 945 L260 958 L252 945" stroke="#160a1f" stroke-width="2.4" fill="none"/>
+    <circle cx="1640" cy="960" r="18" fill="#d4913c"/>
+    <path d="M1631 955 L1637 963 L1643 955 M1649 955 L1641 968 L1633 955" stroke="#160a1f" stroke-width="2.2" fill="none"/>
+  </g>
+
+  <rect x="0" y="1000" width="1920" height="80" fill="#3a1f4d" opacity="0.18"/>
+</svg>

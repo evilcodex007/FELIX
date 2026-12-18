@@ -1,8 +1,82 @@
 # FELIX — Development Status
 
 Read this file at the start of any new development session before
-continuing. Last updated: Phase 4 (LIFEOS — the complete personal life
-management ecosystem) completion.
+continuing. Last updated: Phase 4b visual overhaul + its follow-up visual
+quality audit (see `docs/VISUAL_AUDIT_PHASE4B.md`). Phase 5 (Books) is
+paused until this audit is reviewed.
+
+## Completed features (Phase 4b follow-up — visual quality audit, branch `phase-4b-visual-audit`)
+
+A full visual re-inspection of the merged Phase 4b overhaul, requested
+before Phase 5 starts. See `docs/VISUAL_AUDIT_PHASE4B.md` for the full
+report. 8 real defects found and fixed: a clock-widget/launcher-button
+overlap, illegible native `<select>` dropdowns (missing dark
+`colorScheme`), a harsh flat selected-theme outline, generic/bare
+placeholder-module screens, titlebar-less floating windows, a hardcoded
+(non-themed) close-button hover color, flat/shadowless desktop widgets,
+and a wrapping label in Wellness. Re-verified by restarting the app and
+re-screenshotting the same views; `tsc -b`, `vite build`, `vitest run`,
+`cargo check` all pass.
+
+## Completed features (Phase 4b — visual overhaul, branch `phase-4b-visual-overhaul`)
+
+A design-system and polish pass across the whole application, requested
+before Phase 5 (Books) begins. No backend/Rust changes; no existing
+functionality removed.
+
+- [x] **Design tokens** (`src/index.css`): a real spacing/radius/shadow/
+      motion scale (`--felix-space-*`, `--felix-radius-*`,
+      `--felix-shadow-*`, `--felix-ease-*`) layered on top of the existing
+      per-theme palette variables, plus shared primitives
+      (`.felix-surface`, `.felix-empty-state`, `.felix-skeleton`,
+      `.felix-card-hover`) so every module can reach for the same
+      building blocks instead of ad hoc divs. Global
+      `prefers-reduced-motion` support.
+- [x] **Original Felix mascot, redesigned**: `CompanionPlaceholderArt.tsx`
+      is a wholly original (non-celebrity) character — soft layered
+      blonde hair, warm expressive eyes, freckles, an oversized hoodie and
+      headphones — replacing the old flat chibi silhouette, with gradient
+      shading and a dedicated per-pose arm/accessory system. Four new
+      poses added (reading, studying, dancing, listening-music) alongside
+      the existing ones. See `docs/MASCOT_PIPELINE.md`.
+- [x] **Formal mascot asset pipeline**: `CompanionRenderer.tsx` is now the
+      single seam between the companion's interaction system and its
+      art — it reads `ANIMATION_CLIPS[state].asset` and renders either the
+      placeholder (today) or a professionally illustrated sprite strip
+      (once `asset` is set), with zero other code changes required.
+- [x] **Three newly art-directed seasonal themes** — Halloween
+      ("Midnight Manor": deep plum/midnight purple), Diwali ("Festival of
+      Lights": warm gold/amber, diyas and fireworks) and Spring ("Blossom
+      Morning": pastel blossoms/soft green) — each with a hand-drawn SVG
+      wallpaper and a real ambient particle layer, joining Christmas and
+      Minimal Dark as fully art-directed (5 of 9 themes now real; Rainy
+      Days/Summer/Autumn/Winter remain honest placeholders).
+  - [x] A shared `ParticleField` component generalizes the ambient-effect
+        system (rain/fireflies/falling-leaves/petals) so new themes don't
+        need bespoke effect components.
+- [x] **Desktop shell polish**: dock depth/glow/entrance animation,
+      launcher and context-menu shadows upgraded to the new tokens,
+      widgets get a hover lift and pop-in entrance.
+- [x] **FELIX AI chat polish**: gradient message bubbles with an avatar
+      glyph, a real empty state for the conversation list, animated
+      message entrance.
+- [x] **LIFEOS shared UI kit polish** (`src/modules/lifeos/shared/ui.tsx`,
+      `lifeos.css`): interactive card hover/lift, a glowing empty-state
+      icon, upgraded button transitions — applied automatically across
+      every LIFEOS section (Dashboard, Planner, Calendar, Tasks, Habits,
+      Wellness, Study, Journal, Analytics) since they all share this kit.
+- [x] Verified by running the actual Tauri app (Xvfb) and screenshotting
+      the desktop, FELIX AI, Settings/theme gallery, and LIFEOS Dashboard,
+      including live theme switching to Midnight Manor and Festival of
+      Lights. `tsc -b`, `vite build`, `vitest run`, and `cargo check` all
+      pass.
+- [ ] Not done in this pass: a per-pixel-transparent companion window
+      cannot be verified in this headless Linux/Xvfb container (no
+      compositor) — same pre-existing limitation noted for Phase 1–4;
+      needs a real Windows pass. Per-section LIFEOS visual rewrites beyond
+      the shared kit, and art-directing the remaining four seasonal
+      themes, were treated as optional given the shared-kit approach
+      already reskins every section automatically.
 
 ## Completed features (Phase 1)
 

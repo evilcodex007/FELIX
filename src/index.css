@@ -23,6 +23,43 @@
   --felix-widget-bg: rgba(44, 24, 22, 0.65);
   --felix-widget-border: rgba(212, 162, 76, 0.22);
   --felix-font-display: 'Fraunces', ui-serif, Georgia, serif;
+
+  /* ---- Design system: spacing / radius / depth / motion ---- */
+  --felix-space-1: 4px;
+  --felix-space-2: 8px;
+  --felix-space-3: 12px;
+  --felix-space-4: 16px;
+  --felix-space-5: 24px;
+  --felix-space-6: 32px;
+  --felix-space-7: 48px;
+  --felix-space-8: 64px;
+
+  --felix-radius-sm: 8px;
+  --felix-radius-md: 14px;
+  --felix-radius-lg: 20px;
+  --felix-radius-pill: 999px;
+
+  --felix-shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.18), 0 8px 24px -8px rgba(0, 0, 0, 0.35);
+  --felix-shadow-elevated: 0 4px 10px rgba(0, 0, 0, 0.3), 0 24px 60px -16px rgba(0, 0, 0, 0.55);
+  --felix-shadow-inset-line: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --felix-glow-accent: 0 0 0 1px var(--felix-border), 0 0 24px -4px var(--felix-dock-glow);
+
+  --felix-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --felix-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --felix-motion-fast: 140ms;
+  --felix-motion-base: 220ms;
+  --felix-motion-slow: 420ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 html,
@@ -55,4 +92,102 @@ body {
 .felix-window-chrome {
   background: var(--felix-surface);
   border: 1px solid var(--felix-border);
+}
+
+/* ---- Shared editorial / surface primitives used across every module ---- */
+.felix-heading {
+  font-family: var(--felix-font-display);
+  letter-spacing: 0.01em;
+  color: var(--felix-text-primary);
+}
+
+.felix-eyebrow {
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--felix-accent);
+  opacity: 0.85;
+}
+
+.felix-surface {
+  background: var(--felix-surface);
+  border: 1px solid var(--felix-border);
+  border-radius: var(--felix-radius-lg);
+  box-shadow: var(--felix-shadow-soft), var(--felix-shadow-inset-line);
+}
+
+.felix-surface-raised {
+  background: var(--felix-surface-alt);
+  border: 1px solid var(--felix-border);
+  border-radius: var(--felix-radius-lg);
+  box-shadow: var(--felix-shadow-elevated), var(--felix-shadow-inset-line);
+}
+
+.felix-divider {
+  border: none;
+  border-top: 1px solid var(--felix-border);
+  opacity: 0.6;
+}
+
+.felix-focus-ring:focus-visible {
+  outline: 2px solid var(--felix-accent);
+  outline-offset: 2px;
+}
+
+/* Empty states: a quiet illustrated moment instead of a blank panel. */
+.felix-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--felix-space-3);
+  text-align: center;
+  padding: var(--felix-space-7) var(--felix-space-5);
+  color: var(--felix-text-secondary);
+}
+
+.felix-empty-state__icon {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--felix-radius-pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--felix-surface-alt);
+  border: 1px solid var(--felix-border);
+  box-shadow: var(--felix-shadow-inset-line);
+  font-size: 22px;
+}
+
+/* Shimmering skeleton for loading states — replaces bare spinners/blank panels. */
+.felix-skeleton {
+  border-radius: var(--felix-radius-md);
+  background: linear-gradient(
+    90deg,
+    var(--felix-surface-alt) 25%,
+    var(--felix-border) 50%,
+    var(--felix-surface-alt) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 2.2s linear infinite;
+}
+
+.felix-card-hover {
+  transition: transform var(--felix-motion-base) var(--felix-ease-out),
+    box-shadow var(--felix-motion-base) var(--felix-ease-out),
+    border-color var(--felix-motion-base) var(--felix-ease-out);
+}
+.felix-card-hover:hover {
+  transform: translateY(-2px);
+  border-color: var(--felix-accent);
+  box-shadow: var(--felix-shadow-elevated);
+}
+
+.felix-window-close {
+  transition: background-color var(--felix-motion-fast) ease;
+}
+.felix-window-close:hover {
+  background: color-mix(in srgb, var(--felix-danger) 75%, transparent);
 }

@@ -23,6 +23,17 @@ export function WidgetLayer() {
   const removeWidget = useWidgetStore((s) => s.removeWidget);
   const updateRect = useWidgetStore((s) => s.updateRect);
 
+  // One-time correction for installs that already seeded a Clock widget at
+  // the old default position (24,24), which the launcher button (fixed at
+  // top-5/left-5, 44px) overlapped. Only nudges a widget still sitting
+  // exactly there — never touches one the user has since moved.
+  useEffect(() => {
+    if (!hydrated) return;
+    const clock = widgets.find((w) => w.widgetType === "clock" && w.x === 24 && w.y === 24);
+    if (clock) updateRect(clock.id, { x: 24, y: 88, width: clock.width, height: clock.height });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated]);
+
   // One-time migration: Phase 1 stored a single Clock widget's position in
   // localStorage. If this is the very first Phase-2 launch (no widgets in
   // SQLite yet) and that old key exists, carry the Clock over instead of
@@ -41,8 +52,10 @@ export function WidgetLayer() {
       // ignore malformed legacy data
     }
     // Fresh install with nothing persisted anywhere: seed the desktop with
-    // the same default Clock widget Phase 1 always showed.
-    addWidget("clock", { x: 24, y: 24 });
+    // the same default Clock widget Phase 1 always showed. y:88 (not 24)
+    // so it clears the launcher button fixed at top-5/left-5 (44px) instead
+    // of overlapping its first line of text.
+    addWidget("clock", { x: 24, y: 88 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrated]);
 
@@ -68,12 +81,19 @@ export function WidgetLayer() {
             style={{ zIndex: 5 }}
             data-felix-surface
           >
-            <div className="relative">
+            <div
+              className="relative felix-card-hover rounded-[var(--felix-radius-lg)] animate-pop-in"
+              style={{ filter: "drop-shadow(0 10px 24px rgba(0,0,0,0.35))" }}
+            >
               <Component />
               <button
                 onClick={() => removeWidget(widget.id)}
                 className="absolute -top-2 -right-2 w-5 h-5 rounded-full items-center justify-center hidden group-hover:flex"
-                style={{ background: "var(--felix-surface)", border: "1px solid var(--felix-border)" }}
+                style={{
+                  background: "var(--felix-surface)",
+                  border: "1px solid var(--felix-border)",
+                  boxShadow: "var(--felix-shadow-soft)",
+                }}
                 aria-label={`Remove ${def.title} widget`}
               >
                 <X size={11} color="var(--felix-text-secondary)" />

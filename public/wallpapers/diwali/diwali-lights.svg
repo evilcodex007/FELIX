@@ -1,0 +1,71 @@
+<svg width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="dwGlow" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#f6d998" stop-opacity="0.8"/>
+      <stop offset="60%" stop-color="#d7ad65" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#d7ad65" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="dwSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2b1420"/>
+      <stop offset="55%" stop-color="#3a1a1c"/>
+      <stop offset="100%" stop-color="#1a0d12"/>
+    </linearGradient>
+    <linearGradient id="dwHillFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4a2518"/>
+      <stop offset="100%" stop-color="#2a140e"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1920" height="1080" fill="url(#dwSky)"/>
+  <ellipse cx="960" cy="260" rx="700" ry="400" fill="url(#dwGlow)"/>
+
+  <!-- fireworks bursts -->
+  <g stroke="#f6d998" stroke-width="2" opacity="0.7">
+    <g transform="translate(340,180)">
+      <path d="M0 -28 L0 28 M-28 0 L28 0 M-20 -20 L20 20 M-20 20 L20 -20"/>
+    </g>
+    <g transform="translate(1540,150)" stroke="#d7ad65">
+      <path d="M0 -22 L0 22 M-22 0 L22 0 M-16 -16 L16 16 M-16 16 L16 -16"/>
+    </g>
+    <g transform="translate(1180,90)" stroke="#e8c27a" stroke-width="1.6">
+      <path d="M0 -16 L0 16 M-16 0 L16 0 M-11 -11 L11 11 M-11 11 L11 -11"/>
+    </g>
+  </g>
+
+  <path d="M0 760 Q 320 680 640 740 T 1280 720 T 1920 740 L1920 1080 L0 1080 Z" fill="url(#dwHillFar)"/>
+
+  <!-- temple silhouette -->
+  <g fill="#2a140e">
+    <polygon points="930,700 960,610 990,700"/>
+    <rect x="900" y="700" width="120" height="140"/>
+    <rect x="945" y="760" width="30" height="80" fill="#f6d998" opacity="0.5"/>
+    <circle cx="960" cy="615" r="6" fill="#f6d998" opacity="0.8"/>
+  </g>
+
+  <!-- string of diyas along the ground -->
+  <g>
+    <path d="M0 900 Q 480 870 960 900 T 1920 890" stroke="#d7ad65" stroke-width="1.6" fill="none" opacity="0.5"/>
+    <g fill="#8a4a1f">
+      <rect x="130" y="895" width="22" height="12" rx="4"/>
+      <rect x="330" y="880" width="22" height="12" rx="4"/>
+      <rect x="530" y="898" width="22" height="12" rx="4"/>
+      <rect x="760" y="905" width="22" height="12" rx="4"/>
+      <rect x="990" y="900" width="22" height="12" rx="4"/>
+      <rect x="1220" y="892" width="22" height="12" rx="4"/>
+      <rect x="1450" y="880" width="22" height="12" rx="4"/>
+      <rect x="1680" y="892" width="22" height="12" rx="4"/>
+    </g>
+    <g fill="#f6d998">
+      <ellipse cx="141" cy="889" rx="4" ry="7"/>
+      <ellipse cx="341" cy="874" rx="4" ry="7"/>
+      <ellipse cx="541" cy="892" rx="4" ry="7"/>
+      <ellipse cx="771" cy="899" rx="4" ry="7"/>
+      <ellipse cx="1001" cy="894" rx="4" ry="7"/>
+      <ellipse cx="1231" cy="886" rx="4" ry="7"/>
+      <ellipse cx="1461" cy="874" rx="4" ry="7"/>
+      <ellipse cx="1691" cy="886" rx="4" ry="7"/>
+    </g>
+  </g>
+
+  <rect x="0" y="960" width="1920" height="120" fill="#8a2c2c" opacity="0.14"/>
+</svg>

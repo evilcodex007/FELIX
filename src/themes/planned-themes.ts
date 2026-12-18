@@ -29,10 +29,7 @@ function placeholder(id: ThemeId, name: string, accent: string): ThemeDefinition
 }
 
 export const plannedThemes: Partial<Record<ThemeId, ThemeDefinition>> = {
-  halloween: placeholder("halloween", "Halloween", "#c97b3c"),
-  diwali: placeholder("diwali", "Diwali", "#d4a24c"),
   "rainy-days": placeholder("rainy-days", "Rainy Days", "#6b8a9e"),
-  spring: placeholder("spring", "Spring", "#8fbf7f"),
   summer: placeholder("summer", "Summer", "#f2c14e"),
   autumn: placeholder("autumn", "Autumn", "#c1622d"),
   winter: placeholder("winter", "Winter", "#9fb8c9"),

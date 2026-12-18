@@ -166,3 +166,28 @@
 .lifeos-checkbox:active {
   transform: scale(0.9);
 }
+
+.lifeos-card-interactive {
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms ease;
+}
+.lifeos-card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: var(--felix-accent);
+}
+
+@keyframes lifeos-icon-glow {
+  0%, 100% { box-shadow: 0 0 0 1px var(--felix-border), 0 0 0px 0 var(--felix-accent); }
+  50% { box-shadow: 0 0 0 1px var(--felix-border), 0 0 18px -2px var(--felix-accent); }
+}
+.lifeos-empty-icon {
+  animation: lifeos-icon-glow 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lifeos-card-interactive,
+  .lifeos-empty-icon {
+    animation: none !important;
+    transition: none !important;
+  }
+}

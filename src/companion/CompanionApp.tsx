@@ -5,7 +5,7 @@ import type { CompanionAnimationState, DockHoverEvent } from "@/types";
 import { EVT_COMPANION_REACT, EVT_DOCK_HOVER } from "@/services/companionBridge";
 import { useCompanionStore } from "./companionStore";
 import { useIdleBehavior } from "./useIdleBehavior";
-import { CompanionPlaceholderArt } from "./CompanionPlaceholderArt";
+import { CompanionRenderer } from "./CompanionRenderer";
 import { InteractionPanel } from "./InteractionPanel";
 
 const COMPANION_SIZE = 180;
@@ -176,7 +176,7 @@ export function CompanionApp() {
         className="cursor-grab active:cursor-grabbing drop-shadow-[0_12px_18px_rgba(0,0,0,0.45)]"
         title="Click to interact with Felix — drag to move him"
       >
-        <CompanionPlaceholderArt
+        <CompanionRenderer
           state={animationState}
           outfit={outfit}
           size={COMPANION_SIZE}
