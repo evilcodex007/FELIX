@@ -17,6 +17,23 @@ pub struct AppSettings {
     pub launch_at_startup: bool,
     pub start_minimized: bool,
     pub close_to_tray: bool,
+    /// "room" = the immersive 3D cozy room; "classic" = the flat wallpaper.
+    /// `#[serde(default = ...)]` matters here specifically: this field was
+    /// added after `settings` rows already existed in the wild, and the
+    /// whole row is one JSON blob, so an old row without it must still
+    /// deserialize instead of erroring.
+    #[serde(default = "default_desktop_environment")]
+    pub desktop_environment: String,
+    #[serde(default = "default_room_graphics_quality")]
+    pub room_graphics_quality: String,
+}
+
+fn default_desktop_environment() -> String {
+    "room".into()
+}
+
+fn default_room_graphics_quality() -> String {
+    "auto".into()
 }
 
 impl Default for AppSettings {
@@ -33,6 +50,8 @@ impl Default for AppSettings {
             launch_at_startup: false,
             start_minimized: false,
             close_to_tray: true,
+            desktop_environment: default_desktop_environment(),
+            room_graphics_quality: default_room_graphics_quality(),
         }
     }
 }
