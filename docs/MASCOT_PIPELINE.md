@@ -21,8 +21,9 @@ on, or intended to resemble, any real person.
 Required poses (all present as `CompanionAnimationState` values in
 `src/types/index.ts` and as clips in `src/companion/animations.ts`): idle,
 blink, happy, excited, sleepy, sleeping, thinking, talking, surprised,
-waving, working, sad, celebrating, hover-reaction, walking, reading,
-studying, dancing, listening-music.
+waving, working, sad, celebrating, walking, reading, studying, dancing,
+listening-music. (Felix lives in the room and never reacts to a hovered
+dock/app icon, so there is deliberately no "hover-reaction" pose.)
 
 ## The current placeholder
 

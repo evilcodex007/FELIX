@@ -12,8 +12,7 @@ interface Props {
 
 /**
  * The single seam between the companion's interaction system (dragging,
- * dock-hover chase, panel, idle scheduler — all in CompanionApp.tsx) and
- * its character art.
+ * panel, idle scheduler — all in CompanionApp.tsx) and its character art.
  *
  * Today every clip in animations.ts has `asset: null`, so this always
  * renders the procedural placeholder below. Once a professionally

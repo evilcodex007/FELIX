@@ -144,7 +144,6 @@ export type CompanionAnimationState =
   | "working"
   | "sad"
   | "celebrating"
-  | "hover-reaction"
   | "walking"
   | "reading"
   | "studying"
@@ -154,17 +153,6 @@ export type CompanionAnimationState =
 export interface CompanionPosition {
   x: number;
   y: number;
-}
-
-/** Emitted by the main window, consumed by the companion window. */
-export interface DockHoverEvent {
-  appId: AppId | null;
-  /** Global (screen) coordinates of the hovered dock icon's center. */
-  screenX: number;
-  screenY: number;
-  /** Which animation state Felix should play while hovering this app
-   * (Phase 2: per-app reactions — Books->thinking, Music->happy, ...). */
-  expression?: CompanionAnimationState;
 }
 
 // ---------------------------------------------------------------------------
@@ -183,6 +171,10 @@ export interface AppSettings {
   launchAtStartup: boolean;
   startMinimized: boolean;
   closeToTray: boolean;
+  /** "room" = the immersive 3D cozy room; "classic" = the flat wallpaper. */
+  desktopEnvironment: "room" | "classic";
+  /** "auto" picks high/low from a real WebGL2-capability check; a user override sticks. */
+  roomGraphicsQuality: "auto" | "high" | "low";
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -197,4 +189,6 @@ export const DEFAULT_SETTINGS: AppSettings = {
   launchAtStartup: false,
   startMinimized: false,
   closeToTray: true,
+  desktopEnvironment: "room",
+  roomGraphicsQuality: "auto",
 };
