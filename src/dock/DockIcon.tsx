@@ -3,8 +3,6 @@ import { motion } from "framer-motion";
 import * as Icons from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { AppDefinition } from "@/types";
-import { emitDockHover, getMainWindowScreenFrame } from "@/services/companionBridge";
-import { expressionForApp } from "./dockExpressions";
 import type { DockPosition } from "./dockLayout";
 
 interface Props {
@@ -21,38 +19,8 @@ export function DockIcon({ app, isOpen, isFocused, position, iconSize, onLaunch 
   const Icon = (Icons[app.icon as keyof typeof Icons] as LucideIcon) ?? Icons.AppWindow;
   const vertical = position === "left" || position === "right";
 
-  const handleEnter = async () => {
-    const el = ref.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    try {
-      const frame = await getMainWindowScreenFrame();
-      // Tauri windows have no border offset we need to correct for here —
-      // getBoundingClientRect is already relative to the webview's own
-      // client area, which starts at the window's logical origin.
-      const screenX = frame.x + rect.left + rect.width / 2;
-      const screenY = frame.y + rect.top;
-      await emitDockHover({
-        appId: app.id,
-        screenX,
-        screenY,
-        expression: expressionForApp(app.id),
-      });
-    } catch (err) {
-      // Companion bridge is best-effort — a failure here must never block
-      // the dock itself from working.
-      console.debug("Dock hover emit failed (companion window may be disabled)", err);
-    }
-  };
-
-  const handleLeave = async () => {
-    try {
-      await emitDockHover({ appId: null, screenX: 0, screenY: 0 });
-    } catch {
-      /* best-effort */
-    }
-  };
-
+  // Felix lives in the room, not on the dock — hovering an icon only
+  // animates the icon itself (scale + tooltip below), never the companion.
   const hoverMotion = vertical
     ? { x: position === "left" ? 10 : -10, scale: 1.12 }
     : { y: -10, scale: 1.12 };
@@ -71,8 +39,6 @@ export function DockIcon({ app, isOpen, isFocused, position, iconSize, onLaunch 
     <div className={`relative flex ${vertical ? "flex-row items-center" : "flex-col items-center"} group`}>
       <motion.button
         ref={ref}
-        onMouseEnter={handleEnter}
-        onMouseLeave={handleLeave}
         onClick={() => onLaunch(app.id)}
         whileHover={hoverMotion}
         whileTap={{ scale: 0.95 }}

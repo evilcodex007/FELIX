@@ -144,7 +144,6 @@ export type CompanionAnimationState =
   | "working"
   | "sad"
   | "celebrating"
-  | "hover-reaction"
   | "walking"
   | "reading"
   | "studying"
@@ -154,17 +153,6 @@ export type CompanionAnimationState =
 export interface CompanionPosition {
   x: number;
   y: number;
-}
-
-/** Emitted by the main window, consumed by the companion window. */
-export interface DockHoverEvent {
-  appId: AppId | null;
-  /** Global (screen) coordinates of the hovered dock icon's center. */
-  screenX: number;
-  screenY: number;
-  /** Which animation state Felix should play while hovering this app
-   * (Phase 2: per-app reactions — Books->thinking, Music->happy, ...). */
-  expression?: CompanionAnimationState;
 }
 
 // ---------------------------------------------------------------------------

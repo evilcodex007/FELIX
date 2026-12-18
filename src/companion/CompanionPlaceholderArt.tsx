@@ -228,7 +228,6 @@ function ArmsAndAccessories({
 
   switch (state) {
     case "waving":
-    case "hover-reaction":
       return (
         <>
           <path d="M58 158 Q28 142 20 106 Q18 98 28 98 Q37 98 40 110 Q46 140 68 160 Z" fill={sleeve} />
