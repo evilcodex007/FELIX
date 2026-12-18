@@ -199,9 +199,14 @@ export function PdfReader({ book, onClose }: { book: BookRecord; onClose: () => 
       textLayerDiv.style.width = `${viewport.width}px`;
       textLayerDiv.style.height = `${viewport.height}px`;
       const textContent = await pdfPage.getTextContent();
-      if (textContent.items.length === 0) {
-        setNoSelectableText(true);
-      } else {
+      // Only the currently-viewed page should drive the banner — in
+      // continuous mode several pages render in the background, and an
+      // off-screen page's text layer shouldn't flip the banner for the
+      // page the user is actually looking at.
+      if (pageNum === startPageRef.current) {
+        setNoSelectableText(textContent.items.length === 0);
+      }
+      if (textContent.items.length > 0) {
         const layer = new pdfjsLib.TextLayer({
           textContentSource: textContent,
           container: textLayerDiv,
