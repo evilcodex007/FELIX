@@ -144,6 +144,32 @@ caught a real bug (`tasks` and `journal_entries` already had
 ... ADD COLUMN updated_at` lines were removed before the second,
 successful run).
 
+## 0006_books.sql — Phase 5 (active)
+
+Extends the bare `books`/`book_progress`/`bookmarks`/`highlights`/
+`reading_notes` skeleton `0002_future_modules.sql` created (never read or
+written by Phase 1–4 code) rather than creating a second, parallel set of
+book tables. Full design rationale in `docs/BOOKS.md` and
+`docs/BOOKS_ARCHITECTURE.md`; schema summary:
+
+| Table | Purpose |
+|---|---|
+| `books` (extended) | `shelf` renamed to `status` (`want_to_read`/`reading`/`completed`/`on_hold`/`dnf` — the single authoritative value the built-in smart shelves are computed from). Adds `description`, `genre`, `publication_year`, `publisher`, `isbn`, `language`, `page_count`, `rating`, `favorite`, `notes`, `source` (`manual`/`import`/`google_books`), `external_id` (Google Books volume id, for dedupe), `started_at`, `completed_at`, `updated_at`. |
+| `book_files` | A book's actual file (path, original name, sha256 hash for duplicate-import detection, size, format, cover path, `missing` flag). Separate from `books` so a Want-to-Read metadata-only entry simply has no row here — see `docs/BOOKS.md`'s "Want-to-Read vs. owned" section. |
+| `book_progress` (extended) | `+zoom`, `+fit_mode` (default `fit-width`), `+scroll_mode`, `+reading_mode` (`theme`/`light`/`dark`/`warm`/`sepia`) — reader preferences, remembered per book. |
+| `book_shelves` / `book_shelf_members` | Proper many-to-many: a book can live on multiple custom shelves at once (the spec's requirement), unlike the single `status` value. `Favourites` ships as a seeded system shelf (`is_system = 1`). |
+| `highlights` (extended) | `+kind` (`highlight`/`note` — a pure note-without-a-highlighted-range is representable), `+note`, `+selection_text`, `+updated_at`. |
+| `bookmarks` (extended) | `+updated_at`. |
+| `reading_sessions` | Append-only log (start/end time, pages read, start/end page, duration, `manual` flag for hand-logged vs. reader-tracked) — the basis for every honest statistic in `docs/BOOKS.md`. |
+| `reading_goals` | `period`/`metric`/`target`/`year`/`month`, `UNIQUE (period, metric, year, month)` — the constraint `save_reading_goal`'s `INSERT ... ON CONFLICT` upsert depends on. |
+| `reading_notes` (extended) | `+title`, `+entry_type` (`reflection`/`quote`/`review`), `+tags` (JSON array), `+favorite`, `+entry_date`, `+updated_at` — the reading journal. |
+| `book_reviews` | A book's own rating/review text, separate from journal entries (a review is about the book as a whole, not tied to a reading date the way a journal entry is). |
+
+As with `0005_lifeos.sql`, this migration was validated by chain-applying
+all six `.sql` files in order against a fresh temp database (via Python's
+`sqlite3` module, since no `sqlite3` CLI is installed in this container)
+before being wired into `main.rs`.
+
 ## Rust ↔ TypeScript type parity
 
 `AppSettings` and `PersistedWindowState` are defined once on each side and

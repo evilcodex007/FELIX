@@ -13,6 +13,7 @@ const MIGRATIONS: &[(i64, &str)] = &[
     (3, include_str!("../../migrations/0003_window_state_memory.sql")),
     (4, include_str!("../../migrations/0004_felix_ai.sql")),
     (5, include_str!("../../migrations/0005_lifeos.sql")),
+    (6, include_str!("../../migrations/0006_books.sql")),
 ];
 
 pub struct Database {

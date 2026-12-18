@@ -1,4 +1,5 @@
 pub mod ai;
+pub mod books;
 pub mod companion;
 pub mod lifeos_analytics;
 pub mod lifeos_calendar;

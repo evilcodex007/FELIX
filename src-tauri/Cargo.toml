@@ -36,6 +36,10 @@ sha2 = "0.10"
 async-trait = "0.1"
 futures-core = "0.3"
 
+# Books (Phase 5)
+lopdf = { version = "0.34", default-features = false, features = ["nom_parser"] }
+tauri-plugin-dialog = "2.0.0-rc.8"
+
 [dev-dependencies]
 mockito = "1"
 tokio = { version = "1", features = ["rt-multi-thread", "macros"] }

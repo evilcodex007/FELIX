@@ -4,11 +4,12 @@ import { HomeModule } from "./home/HomeModule";
 import { SettingsModule } from "./settings/SettingsModule";
 import { FelixAiModule } from "./felix-ai/FelixAiModule";
 import { LifeOsModule, LifeOsWellnessEntryModule } from "./lifeos/LifeOsModule";
+import { BooksModule } from "./books/BooksModule";
 import { PlaceholderModule } from "./PlaceholderModule";
 
 /**
  * Maps an AppId to the React component rendered inside its floating
- * window. Future phases add an entry here (e.g. `books: BooksModule`)
+ * window. Future phases add an entry here (e.g. `music: MusicModule`)
  * without touching WindowManager, Dock or the launcher.
  */
 const MODULE_COMPONENTS: Partial<Record<AppId, React.ComponentType>> = {
@@ -17,6 +18,7 @@ const MODULE_COMPONENTS: Partial<Record<AppId, React.ComponentType>> = {
   "felix-ai": FelixAiModule,
   planner: LifeOsModule,
   wellness: LifeOsWellnessEntryModule,
+  books: BooksModule,
 };
 
 export function ModuleContent({ appId }: { appId: AppId }) {
