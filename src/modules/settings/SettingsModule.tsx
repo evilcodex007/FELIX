@@ -96,12 +96,13 @@ export function SettingsModule() {
               <button
                 key={id}
                 onClick={() => handleThemePick(id)}
-                className="rounded-xl p-3 text-left transition-transform hover:scale-[1.02]"
+                className="felix-focus-ring rounded-xl p-3 text-left transition-all duration-200 hover:scale-[1.02] hover:-translate-y-0.5"
                 style={{
                   background: t.palette.surface,
-                  border: active
-                    ? `2px solid ${t.palette.accent}`
-                    : "1px solid var(--felix-border)",
+                  border: active ? `1.5px solid ${t.palette.accent}` : "1px solid var(--felix-border)",
+                  boxShadow: active
+                    ? `0 0 0 1px ${t.palette.accent}, 0 8px 24px -8px ${t.palette.accent}66`
+                    : "var(--felix-shadow-soft)",
                 }}
               >
                 <div
@@ -125,11 +126,12 @@ export function SettingsModule() {
           <select
             value={settings.dockPosition}
             onChange={(e) => update({ dockPosition: e.target.value as "bottom" | "left" | "right" })}
-            className="text-sm rounded-lg px-2 py-1"
+            className="felix-focus-ring text-sm rounded-lg px-2 py-1 cursor-pointer"
             style={{
               background: "var(--felix-surface-alt)",
               color: "var(--felix-text-primary)",
               border: "1px solid var(--felix-border)",
+              colorScheme: "dark",
             }}
           >
             <option value="bottom">Bottom</option>
@@ -160,11 +162,12 @@ export function SettingsModule() {
             onChange={(e) =>
               update({ animationIntensity: e.target.value as "full" | "reduced" | "minimal" })
             }
-            className="text-sm rounded-lg px-2 py-1"
+            className="felix-focus-ring text-sm rounded-lg px-2 py-1 cursor-pointer"
             style={{
               background: "var(--felix-surface-alt)",
               color: "var(--felix-text-primary)",
               border: "1px solid var(--felix-border)",
+              colorScheme: "dark",
             }}
           >
             <option value="full">Full</option>

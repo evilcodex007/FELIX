@@ -1,8 +1,22 @@
 # FELIX — Development Status
 
 Read this file at the start of any new development session before
-continuing. Last updated: Phase 4b (application-wide visual overhaul)
-completion. Phase 5 (Books) is paused until this overhaul is reviewed.
+continuing. Last updated: Phase 4b visual overhaul + its follow-up visual
+quality audit (see `docs/VISUAL_AUDIT_PHASE4B.md`). Phase 5 (Books) is
+paused until this audit is reviewed.
+
+## Completed features (Phase 4b follow-up — visual quality audit, branch `phase-4b-visual-audit`)
+
+A full visual re-inspection of the merged Phase 4b overhaul, requested
+before Phase 5 starts. See `docs/VISUAL_AUDIT_PHASE4B.md` for the full
+report. 8 real defects found and fixed: a clock-widget/launcher-button
+overlap, illegible native `<select>` dropdowns (missing dark
+`colorScheme`), a harsh flat selected-theme outline, generic/bare
+placeholder-module screens, titlebar-less floating windows, a hardcoded
+(non-themed) close-button hover color, flat/shadowless desktop widgets,
+and a wrapping label in Wellness. Re-verified by restarting the app and
+re-screenshotting the same views; `tsc -b`, `vite build`, `vitest run`,
+`cargo check` all pass.
 
 ## Completed features (Phase 4b — visual overhaul, branch `phase-4b-visual-overhaul`)
 

@@ -184,3 +184,10 @@ body {
   border-color: var(--felix-accent);
   box-shadow: var(--felix-shadow-elevated);
 }
+
+.felix-window-close {
+  transition: background-color var(--felix-motion-fast) ease;
+}
+.felix-window-close:hover {
+  background: color-mix(in srgb, var(--felix-danger) 75%, transparent);
+}
