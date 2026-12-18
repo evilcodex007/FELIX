@@ -167,7 +167,7 @@ export function WellnessSection() {
           )}
 
           <div className="flex items-center justify-between mt-4 pt-4" style={{ borderTop: "1px solid var(--felix-border)" }}>
-            <label className="flex items-center gap-2 text-xs" style={{ color: "var(--felix-text-secondary)" }}>
+            <label className="flex items-center gap-2 text-xs whitespace-nowrap shrink-0" style={{ color: "var(--felix-text-secondary)" }}>
               <input
                 type="checkbox"
                 className="lifeos-checkbox"

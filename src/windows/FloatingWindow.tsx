@@ -1,5 +1,7 @@
 import { Rnd } from "react-rnd";
 import { Minus, Square, X, Copy } from "lucide-react";
+import * as Icons from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import type { ManagedWindow } from "@/types";
 import { APP_REGISTRY } from "@/modules/registry";
 import { useWindowStore } from "@/stores/windowStore";
@@ -23,6 +25,7 @@ export function FloatingWindow({ win }: Props) {
   const updateRect = useWindowStore((s) => s.updateRect);
 
   const def = APP_REGISTRY[win.appId];
+  const TitleIcon = (Icons[def.icon as keyof typeof Icons] as LucideIcon) ?? Icons.AppWindow;
 
   if (win.minimized) return null;
 
@@ -59,11 +62,14 @@ export function FloatingWindow({ win }: Props) {
         }}
         onDoubleClick={() => toggleMaximize(win.instanceId)}
       >
-        <span
-          className="text-sm font-medium truncate"
-          style={{ color: "var(--felix-text-primary)" }}
-        >
-          {win.title}
+        <span className="flex items-center gap-2 min-w-0">
+          <TitleIcon size={14} color="var(--felix-accent)" strokeWidth={2} className="shrink-0" />
+          <span
+            className="text-sm font-medium truncate"
+            style={{ color: "var(--felix-text-primary)", fontFamily: "var(--felix-font-display)" }}
+          >
+            {win.title}
+          </span>
         </span>
         <div className="flex items-center gap-1.5">
           <button
@@ -86,7 +92,7 @@ export function FloatingWindow({ win }: Props) {
           </button>
           <button
             onClick={() => close(win.instanceId)}
-            className="w-6 h-6 rounded-md flex items-center justify-center hover:bg-red-500/80"
+            className="felix-window-close w-6 h-6 rounded-md flex items-center justify-center"
             aria-label="Close"
           >
             <X size={13} color="var(--felix-text-secondary)" />
