@@ -4,21 +4,37 @@ import { Desktop } from "@/desktop/Desktop";
 import { useSettingsStore } from "@/stores/settingsStore";
 import { useWindowStore } from "@/stores/windowStore";
 import { useWidgetStore } from "@/widgets/widgetStore";
+import { useLifeOsStore } from "@/stores/lifeosStore";
 import type { AppId } from "@/types";
 
 export default function App() {
   const hydrateSettings = useSettingsStore((s) => s.hydrate);
   const hydrateWindows = useWindowStore((s) => s.hydrate);
   const hydrateWidgets = useWidgetStore((s) => s.hydrate);
+  const hydrateLifeOs = useLifeOsStore((s) => s.hydrate);
   const openApp = useWindowStore((s) => s.open);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     (async () => {
-      await Promise.all([hydrateSettings(), hydrateWindows(), hydrateWidgets()]);
+      await Promise.all([hydrateSettings(), hydrateWindows(), hydrateWidgets(), hydrateLifeOs()]);
       setReady(true);
     })();
-  }, [hydrateSettings, hydrateWindows, hydrateWidgets]);
+  }, [hydrateSettings, hydrateWindows, hydrateWidgets, hydrateLifeOs]);
+
+  // The reminder scheduler (Rust, restart-surviving) emits this whenever
+  // it records a fresh notification; refresh the in-memory list rather
+  // than polling constantly.
+  const refreshNotifications = useLifeOsStore((s) => s.refreshNotifications);
+  useEffect(() => {
+    if (!ready) return;
+    const unlisten = listen("felix://notification-created", () => {
+      refreshNotifications();
+    });
+    return () => {
+      unlisten.then((u) => u());
+    };
+  }, [ready, refreshNotifications]);
 
   // The companion window's interaction panel asks the main window to open
   // an app (e.g. "Show today's tasks") via this event rather than reaching

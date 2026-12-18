@@ -1,8 +1,8 @@
 # FELIX — Development Status
 
 Read this file at the start of any new development session before
-continuing. Last updated: Phase 3 (FELIX AI — the intelligence engine)
-completion.
+continuing. Last updated: Phase 4 (LIFEOS — the complete personal life
+management ecosystem) completion.
 
 ## Completed features (Phase 1)
 
@@ -155,6 +155,80 @@ Full design and verification detail: `docs/FELIX_AI.md` and
       into the shared `aiStore` and re-running it on every open and
       after every provider change in Settings.
 
+## Completed features (Phase 4 — LIFEOS, the complete personal life management ecosystem)
+
+Full design and verification detail: `docs/LIFEOS.md`,
+`docs/CALENDAR_ARCHITECTURE.md`, `docs/REMINDER_ENGINE.md`, and
+`docs/LIFEOS_TESTING.md`. Summary:
+
+- [x] **One cohesive LIFEOS module, 11 sections**: Dashboard, Yearly
+      Planner, Calendar, Tasks, Habits, Wellness, Skincare, Study
+      Planner, Journal, Notifications, Analytics — one component with
+      an internal section router and sidebar nav, not 11 separate dock
+      apps, reusing the `planner`/`wellness` `AppId`s that already
+      existed as Phase 1 placeholders.
+- [x] **Full calendar system**: Month/Week/Day views, a real recurrence
+      engine (`src-tauri/src/recurrence.rs`, 7 passing unit tests)
+      supporting daily/weekly/monthly/yearly rules with correct
+      month-end and leap-day clamping, occurrences expanded on-the-fly
+      (never materialized, so duplicate recurring-event generation is
+      structurally impossible rather than merely avoided).
+- [x] **Advanced task management**: priority/category/subtasks/notes/
+      recurrence, All/Today/Upcoming/Overdue/Completed/by-category/
+      by-priority views, native HTML5 drag-and-drop manual reordering,
+      bulk completion.
+- [x] **Habit tracker that is encouraging, not guilt-inducing** (an
+      explicit spec requirement, enforced in logic and copy, not just
+      intent): true toggle logging, streaks that treat "not yet logged
+      today" as neutral, muted (not alarm-red) unlogged-day styling, and
+      frequency changes that never touch historical log rows.
+- [x] **Water and exercise tracking** with fully user-configurable
+      targets (never a universal medical number) and explicitly no
+      calorie/health-metric display.
+- [x] **Skincare routine manager** — separate morning/evening routines,
+      custom steps, daily completion tracking, history.
+- [x] **Study Planner with a real Pomodoro timer** — custom focus/break
+      durations, pause/resume/reset, session history, verified actually
+      counting down live in a real run.
+- [x] **Restart-safe, duplicate-free reminder engine**
+      (`src-tauri/src/reminder_scheduler.rs`): a background Rust loop
+      (started once in `main.rs`'s `.setup()`, independent of any open
+      window) polling every 30s, with a single `notification_history.
+      dedupe_key UNIQUE` mechanism that is the entire basis for both
+      "survives a restart" and "never duplicates" — see
+      `docs/REMINDER_ENGINE.md` for exactly how. Quiet hours (with
+      correct midnight-wraparound handling) are respected.
+- [x] **8 new FELIX AI tools** (`create_event`, `get_today_schedule`,
+      `get_week_summary`, `log_habit`, `log_water`, `log_exercise`,
+      `complete_skincare_routine`, `create_reminder`) extending Phase
+      3's fixed tool catalog and inheriting its confirmation/permission
+      model unchanged — all database-backed, no fabricated data.
+- [x] **8 new desktop widgets** (Today's Schedule, Task Progress, Habit
+      Tracker, Water Tracker, Next Reminder, Study Timer, Monthly
+      Calendar, Weekly Goals) extending Phase 2's widget system with
+      zero changes to its rendering/gallery mechanism.
+- [x] **Local-by-default Journal** — never sent to a cloud AI provider
+      automatically; an explicit, off-by-default opt-in checkbox gates
+      FELIX AI reading journal content at all.
+- [x] **Analytics that never fabricates missing data** — an explicit
+      empty state ("not enough data yet") rather than misleading
+      all-zero charts when a range has no activity.
+- [x] **Automated tests**: 7 new Rust recurrence tests + 1 widened
+      existing AI-tools test (29 Rust tests total, 0 failures); 17
+      existing frontend tests still passing unchanged (0 regressions).
+      Full TypeScript build (`tsc --noEmit`, `vite build`) and full Rust
+      build (`cargo check`) both clean.
+- [x] **Two real bugs found and fixed during interactive verification**
+      (not just unit tests — see `docs/LIFEOS_TESTING.md`): (1) the
+      Calendar Day view replaced its entire hourly timeline with an
+      empty-state card when a day had no events, even though that
+      card's own text told the user to click an hour that no longer
+      existed on screen; (2) native `<select>` elements across the app
+      (not just LIFEOS) rendered as unstyled plain-white boxes under
+      WebKitGTK regardless of their CSS background, because the shared
+      `Select` primitive never set `appearance: none` — fixed project-
+      wide in that one shared component.
+
 ## Verified how
 
 See `docs/WINDOWS_BUILD.md`'s "What was already verified" section for the
@@ -178,6 +252,14 @@ fabricated reply. See `docs/FELIX_AI.md`'s "What's actually verified"
 section for the precise, specific list of what that is and is not — it
 deliberately does not claim a live model response was ever seen, because
 one wasn't (and couldn't be, from this container).
+
+Phase 4's LIFEOS was verified the same interactive way — see
+`docs/LIFEOS_TESTING.md` for the full list, including the real app
+launched under Xvfb, all 11 sections screenshotted with real content, a
+widget added to the desktop and interactively exercised (the Water
+Tracker's "+250ml" button clicked, confirmed updating live through a
+real SQLite round trip), and the two real bugs that pass found and
+fixed (see above).
 
 ## Known limitations / honest gaps
 
@@ -206,6 +288,17 @@ one wasn't (and couldn't be, from this container).
   see `docs/FELIX_AI.md`'s "What's actually verified" section.
 - Voice (Phase 3) uses the browser's built-in Web Speech API only — no
   cloud STT/TTS integration, by design (see `docs/FELIX_AI.md`).
+- **Phase 4**: Windows' actual notification/background-execution
+  behavior (toast appearance, Focus Assist, battery-saver throttling)
+  cannot be exercised from this container — the reminder scheduler's
+  dedupe/quiet-hours logic is verified structurally and by unit test,
+  but a real OS toast has not been seen on screen. A reminder stored in
+  a non-`'system'` IANA timezone displays correctly everywhere but is
+  not fired at the correct wall-clock moment in its own zone by the
+  scheduler — a deliberate, documented scope-cut (no `chrono-tz`
+  dependency was added). See `docs/REMINDER_ENGINE.md` and
+  `docs/CALENDAR_ARCHITECTURE.md` for exactly where these boundaries
+  are and why. Both need a pass on your actual HP Victus laptop.
 - `npm audit` is clean (0 vulnerabilities) as of this writing.
 
 ## Important architectural decisions
@@ -254,30 +347,70 @@ one wasn't (and couldn't be, from this container).
   enable/disable-able and confirmation-gated. There is no "run this code"
   or "execute this command" tool, and adding one would be a deliberate,
   separate decision, not a natural extension of this list.
+- **Recurrence as a JSON rule on the owning row, not a separate rules
+  table** (Phase 4) — a recurrence rule belongs to exactly one event
+  (true 1:1), so a join-table would add nothing but overhead; same
+  reasoning as the settings-blob decision above. See
+  `docs/CALENDAR_ARCHITECTURE.md`.
+- **Calendar times stored as naive local civil time + a timezone
+  string, not UTC** (Phase 4) — "every day at 9am" means the wall-clock
+  time doesn't move across a DST transition, which civil-time
+  arithmetic gives for free and UTC storage would require detecting and
+  compensating for. No `chrono-tz` dependency needed for the default
+  (and overwhelmingly common) `timezone = 'system'` case. See
+  `docs/CALENDAR_ARCHITECTURE.md` for the exact, honest boundary this
+  creates for a genuinely non-system-timezone event.
+- **One `notification_history.dedupe_key UNIQUE` column is the entire
+  restart-safety and duplicate-prevention mechanism** (Phase 4) — rather
+  than separate in-memory "have I shown this since I started" state, the
+  OS notification only fires if the SQL insert that records it actually
+  inserted a new row. This is what makes "restart-safe" and
+  "duplicate-free" the same guarantee instead of two features to build
+  and keep in sync. See `docs/REMINDER_ENGINE.md`.
+- **A background Rust scheduler loop, not a frontend timer** (Phase 4) —
+  `reminder_scheduler::spawn()` runs for the lifetime of the process,
+  started once in `main.rs`'s `.setup()`, independent of any window
+  being open. A `setTimeout` in a React component dies with that
+  component; this is the one change that actually makes "reminders
+  survive restarting FELIX" true rather than aspirational.
+- **LIFEOS is one module with 11 sections, not 11 dock apps** (Phase 4) —
+  the spec's brief frames LIFEOS as "your whole life, one place," and a
+  single component with an internal section router matches that framing
+  more honestly than 11 separate floating windows would.
 
 ## Exact next steps
 
 1. **You**: follow `docs/WINDOWS_BUILD.md` to run `npm install` + `npm run
    tauri:dev` on your HP Victus laptop, and walk the verification
    checklist there (transparency, tray, autostart, drag feel, the Phase 2
-   context menu/widget gallery, and Phase 3's FELIX AI).
+   context menu/widget gallery, Phase 3's FELIX AI, and Phase 4's LIFEOS
+   — in particular, a real reminder actually producing a Windows toast
+   notification, surviving a restart without duplicating, and quiet
+   hours being honored against your system clock).
 2. **You**: add a real OpenAI or Anthropic API key in Settings → FELIX AI
    → Provider and confirm a real round trip — streaming tokens, a tool
-   call actually running, and (once a conversation passes 30 messages)
-   the summary firing. None of this could be observed from the cloud
-   container this phase was built in (see `docs/FELIX_AI.md`).
-3. Build the remaining Phase 2 surfaces that were scoped out that round:
-   Quick Settings panel, Notification Center, Theme Preview screen,
-   Desktop Customization Center.
-4. Begin Phase 5 (Planner + reminders + native notifications) against
-   the `tasks`/`calendar_events`/`reminders`/`habits` tables already
-   created in `0002_future_modules.sql` — note `create_task`/`list_tasks`
-   (Phase 3's AI tools) already read/write the same `tasks` table, so
-   Phase 5's own Planner UI and FELIX AI will share data naturally.
-5. Commission/produce the real Felix character sheet (front, side,
+   call actually running (including the 8 new LIFEOS tools), and (once a
+   conversation passes 30 messages) the summary firing. None of this
+   could be observed from the cloud container this phase was built in
+   (see `docs/FELIX_AI.md`).
+3. Build the remaining Phase 2 surfaces that were scoped out that round
+   and not covered by this phase: Quick Settings panel, a dedicated
+   Theme Preview screen, a dedicated Desktop Customization Center app.
+   (Notification Center is now built — see Phase 4's "Completed
+   features" above.)
+4. Commission/produce the real Felix character sheet (front, side,
    expressions, poses, seasonal outfits) from the reference photos, and
    wire it into `src/companion/animations.ts` + a new
    `CompanionArt.tsx` replacing the placeholder renderer. Phase 3 added
-   AI-driven companion reactions (talking/thinking/idle while FELIX AI
-   streams a reply) on top of the existing animation framework, so this
-   slots into the same system without further plumbing.
+   AI-driven companion reactions on top of the existing animation
+   framework, and Phase 4 added task/habit/skincare-completion
+   reactions the same way, so this slots into the same system without
+   further plumbing.
+5. Add `chrono-tz` and the frontend `Intl`-based re-projection needed to
+   correctly display/fire a non-system-timezone calendar event or
+   reminder at its own zone's wall-clock time — the one deliberate scope
+   cut this phase made (see `docs/CALENDAR_ARCHITECTURE.md` and
+   `docs/REMINDER_ENGINE.md`).
+6. Begin whichever later-phase module (Books, Music, Stray Kids, Arcade,
+   Study Studio, Creative Studio, Instruments) is next against the
+   tables `0002_future_modules.sql` already created for it.

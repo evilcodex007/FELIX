@@ -7,11 +7,13 @@ and voice, and a growing set of personal-life modules (Planner, Books,
 Music, Stray Kids, Arcade, Study Studio, Creative Studio, Instruments).
 
 This is **Phase 1 + Phase 2 (desktop refinement) + Phase 3 (FELIX AI —
-the intelligence engine)** of a multi-phase build — see
+the intelligence engine) + Phase 4 (LIFEOS — the complete personal life
+management ecosystem)** of a multi-phase build — see
 `DEVELOPMENT_STATUS.md` for exactly what's implemented vs.
-architected-but-pending, `ARCHITECTURE.md` for how it fits together, and
+architected-but-pending, `ARCHITECTURE.md` for how it fits together,
 `docs/FELIX_AI.md` / `docs/PRIVACY_AND_SECURITY.md` for the AI
-companion specifically.
+companion specifically, and `docs/LIFEOS.md` /
+`docs/CALENDAR_ARCHITECTURE.md` / `docs/REMINDER_ENGINE.md` for LIFEOS.
 
 ## What's real right now
 
@@ -48,6 +50,18 @@ companion specifically.
   database. If a request to your provider fails, you see the real error
   — FELIX never fabricates a reply. See `docs/FELIX_AI.md` and
   `docs/PRIVACY_AND_SECURITY.md`.
+- **LIFEOS (Phase 4)**: a complete personal life management ecosystem —
+  a Yearly Planner, full Month/Week/Day calendar with recurring events,
+  advanced task management (subtasks, priorities, categories, drag-
+  reorder), an encouraging (never guilt-inducing) habit tracker, water
+  and exercise tracking, a skincare routine journal, a Study Planner
+  with a real Pomodoro timer, a restart-safe and duplicate-free
+  reminder/notification engine, a Notification Center, Analytics that
+  never fabricates missing data, and a private, local-by-default
+  Journal. Eight new desktop widgets and eight new FELIX AI tools (all
+  database-backed, never fabricated) extend Phase 2's widget system and
+  Phase 3's tool-calling respectively. See `docs/LIFEOS.md`,
+  `docs/CALENDAR_ARCHITECTURE.md`, and `docs/REMINDER_ENGINE.md`.
 
 ## Quick start
 
@@ -88,6 +102,17 @@ machine** — this container cannot produce a `.msi`/`.exe`.
   this build environment.
 - [`docs/PRIVACY_AND_SECURITY.md`](./docs/PRIVACY_AND_SECURITY.md) —
   plain-language explanation of what leaves your device, when, and why.
+- [`docs/LIFEOS.md`](./docs/LIFEOS.md) — LIFEOS's module shape, design
+  decisions, and what's in/out of scope this phase.
+- [`docs/CALENDAR_ARCHITECTURE.md`](./docs/CALENDAR_ARCHITECTURE.md) —
+  the recurrence engine and why calendar times are stored in naive local
+  civil time rather than UTC.
+- [`docs/REMINDER_ENGINE.md`](./docs/REMINDER_ENGINE.md) — how reminders
+  survive a restart and never duplicate, and Windows notification
+  limitations this container can't verify.
+- [`docs/LIFEOS_TESTING.md`](./docs/LIFEOS_TESTING.md) — exactly what was
+  tested/screenshotted for LIFEOS, including two real bugs found and
+  fixed during interactive verification.
 
 ## Project layout
 

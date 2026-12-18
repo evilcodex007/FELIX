@@ -255,7 +255,10 @@ third, Phase 2 migration (`0003_window_state_memory.sql`) adds
 `window_states.is_open` so a closed window's last rect can be kept
 instead of deleted. A fourth, Phase 3 migration
 (`0004_felix_ai.sql`) adds the full FELIX AI schema — see
-`docs/FELIX_AI.md` and `docs/DATABASE.md`.
+`docs/FELIX_AI.md` and `docs/DATABASE.md`. A fifth, Phase 4 migration
+(`0005_lifeos.sql`) extends the Planner/Wellness tables
+`0002_future_modules.sql` created and adds the rest of LIFEOS's schema —
+see `docs/LIFEOS.md` and `docs/DATABASE.md`.
 
 ## FELIX AI (Phase 3)
 
@@ -283,3 +286,52 @@ live in **`docs/FELIX_AI.md`**. In short, relative to the layering above:
   `windowStore`, `themeStore`, and `settingsStore` the same way a human
   clicking the dock or Settings would, gated by the same permission model
   described in `docs/FELIX_AI.md`.
+
+## LIFEOS (Phase 4)
+
+Full design, data flow, and what is/isn't verifiable in this environment
+live in **`docs/LIFEOS.md`**, **`docs/CALENDAR_ARCHITECTURE.md`**, and
+**`docs/REMINDER_ENGINE.md`**. In short, relative to the layering above:
+
+- `src/modules/lifeos/` is one new module directory following the exact
+  same "Adding a new module" recipe above, except it repurposes two
+  already-registered `AppId`s (`planner`, `wellness`) rather than
+  introducing new ones — both flip from `status: "placeholder"` to
+  `"available"` in `registry.ts`, and both render the same
+  `LifeOsModule` component (one pre-focused on its Wellness section via
+  a default-parameter trick) rather than being two separate modules.
+  LIFEOS is one cohesive app with 11 internal sections and its own
+  sidebar nav, not 11 separate dock apps — see `docs/LIFEOS.md`.
+- `src-tauri/src/lifeos_types.rs`, `src-tauri/src/recurrence.rs`,
+  `src-tauri/src/reminder_scheduler.rs`, and
+  `src-tauri/src/commands/lifeos_*.rs` are new backend-only pieces
+  following the same "Rust owns the outside world" rule as every other
+  module — the frontend never computes a recurrence expansion or decides
+  when a notification fires; it only calls typed commands and reacts to
+  the `felix://notification-created` event the scheduler emits.
+  `reminder_scheduler::spawn()` is started once in `main.rs`'s
+  `.setup()`, alongside the existing tray/autostart setup, and runs for
+  the lifetime of the process independent of any window being open —
+  see `docs/REMINDER_ENGINE.md` for why this is what makes reminders
+  restart-safe.
+- `src/services/lifeos.ts` and `src/stores/lifeosStore.ts` follow the
+  same typed-wrapper-plus-zustand-store pattern as every other
+  module's service/store pair in this project.
+- LIFEOS's visual design is a new CSS utility layer
+  (`src/modules/lifeos/lifeos.css`) layered strictly on top of the
+  existing `var(--felix-*)` theme tokens — never a new hardcoded color —
+  so it re-skins automatically across every seasonal theme exactly like
+  every other themed surface in this app, per the theme engine section
+  above.
+- Eight new FELIX AI tools (`create_event`, `get_today_schedule`,
+  `get_week_summary`, `log_habit`, `log_water`, `log_exercise`,
+  `complete_skincare_routine`, `create_reminder`) extend Phase 3's fixed
+  tool catalog, inheriting its confirmation/permission model unchanged —
+  see `docs/FELIX_AI.md` for that model and `docs/LIFEOS.md` for which
+  of the eight are confirmation-free reads vs. confirmation-gated
+  writes.
+- Eight new widget types extend Phase 2's widget system
+  (`widgetTypes.ts`, `widgetRegistry.ts`) with zero changes to
+  `WidgetLayer.tsx`'s rendering or the desktop context menu's gallery
+  mechanism — adding a widget kind remains "one registry entry plus one
+  component," the same pattern Phase 2 established.

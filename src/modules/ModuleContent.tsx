@@ -3,6 +3,7 @@ import { APP_REGISTRY } from "./registry";
 import { HomeModule } from "./home/HomeModule";
 import { SettingsModule } from "./settings/SettingsModule";
 import { FelixAiModule } from "./felix-ai/FelixAiModule";
+import { LifeOsModule, LifeOsWellnessEntryModule } from "./lifeos/LifeOsModule";
 import { PlaceholderModule } from "./PlaceholderModule";
 
 /**
@@ -14,6 +15,8 @@ const MODULE_COMPONENTS: Partial<Record<AppId, React.ComponentType>> = {
   home: HomeModule,
   settings: SettingsModule,
   "felix-ai": FelixAiModule,
+  planner: LifeOsModule,
+  wellness: LifeOsWellnessEntryModule,
 };
 
 export function ModuleContent({ appId }: { appId: AppId }) {

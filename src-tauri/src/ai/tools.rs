@@ -47,13 +47,20 @@ pub const ALL_TOOL_IDS: &[&str] = &[
     "set_companion_visible",
     "create_task",
     "list_tasks",
+    "create_event",
+    "get_today_schedule",
+    "get_week_summary",
+    "log_habit",
+    "log_water",
+    "log_exercise",
+    "complete_skincare_routine",
+    "create_reminder",
 ];
 
 /// Tools with an observable side effect default to requiring explicit
-/// user confirmation before they run; read-only tools (`list_tasks`) do
-/// not.
+/// user confirmation before they run; read-only tools do not.
 pub fn requires_confirmation_by_default(tool_id: &str) -> bool {
-    tool_id != "list_tasks"
+    !matches!(tool_id, "list_tasks" | "get_today_schedule" | "get_week_summary")
 }
 
 pub fn tool_schemas() -> Vec<ToolSchema> {
@@ -120,6 +127,88 @@ pub fn tool_schemas() -> Vec<ToolSchema> {
                 }
             }),
         },
+        ToolSchema {
+            name: "create_event",
+            description: "Create a calendar event in LIFEOS.",
+            parameters: json!({
+                "type": "object",
+                "properties": {
+                    "title": { "type": "string" },
+                    "start_at": { "type": "string", "description": "Local date-time, e.g. 2026-01-05T09:00:00" },
+                    "end_at": { "type": "string" },
+                    "all_day": { "type": "boolean" }
+                },
+                "required": ["title", "start_at"]
+            }),
+        },
+        ToolSchema {
+            name: "get_today_schedule",
+            description: "Get everything scheduled for today in LIFEOS: tasks due today and today's calendar events. Always based on real stored data, never fabricated.",
+            parameters: json!({ "type": "object", "properties": {} }),
+        },
+        ToolSchema {
+            name: "get_week_summary",
+            description: "Get a real, database-backed productivity summary for the last 7 days (tasks completed, habit completion rate, water/exercise/study totals, journal entries).",
+            parameters: json!({ "type": "object", "properties": {} }),
+        },
+        ToolSchema {
+            name: "log_habit",
+            description: "Mark one of the user's existing habits as done for a given day (defaults to today).",
+            parameters: json!({
+                "type": "object",
+                "properties": {
+                    "habit_name": { "type": "string" },
+                    "date": { "type": "string", "description": "YYYY-MM-DD, defaults to today" }
+                },
+                "required": ["habit_name"]
+            }),
+        },
+        ToolSchema {
+            name: "log_water",
+            description: "Log a water intake entry.",
+            parameters: json!({
+                "type": "object",
+                "properties": { "amount_ml": { "type": "number" } },
+                "required": ["amount_ml"]
+            }),
+        },
+        ToolSchema {
+            name: "log_exercise",
+            description: "Log a completed workout/exercise entry.",
+            parameters: json!({
+                "type": "object",
+                "properties": {
+                    "category": { "type": "string" },
+                    "duration_minutes": { "type": "number" },
+                    "notes": { "type": "string" }
+                },
+                "required": ["category"]
+            }),
+        },
+        ToolSchema {
+            name: "complete_skincare_routine",
+            description: "Mark one of the user's existing skincare routines (e.g. 'morning' or 'evening') as complete for a given day (defaults to today).",
+            parameters: json!({
+                "type": "object",
+                "properties": {
+                    "routine_name": { "type": "string" },
+                    "date": { "type": "string", "description": "YYYY-MM-DD, defaults to today" }
+                },
+                "required": ["routine_name"]
+            }),
+        },
+        ToolSchema {
+            name: "create_reminder",
+            description: "Create a one-time reminder that will fire as a real desktop notification at the given local date-time.",
+            parameters: json!({
+                "type": "object",
+                "properties": {
+                    "label": { "type": "string" },
+                    "fire_at": { "type": "string", "description": "Local date-time, e.g. 2026-01-05T18:00:00" }
+                },
+                "required": ["label", "fire_at"]
+            }),
+        },
     ]
 }
 
@@ -141,10 +230,11 @@ mod tests {
     }
 
     #[test]
-    fn list_tasks_is_the_only_tool_that_skips_confirmation_by_default() {
+    fn only_read_only_tools_skip_confirmation_by_default() {
+        let read_only = ["list_tasks", "get_today_schedule", "get_week_summary"];
         for id in ALL_TOOL_IDS {
-            let expected = *id != "list_tasks";
-            assert_eq!(requires_confirmation_by_default(id), expected);
+            let expected = !read_only.contains(id);
+            assert_eq!(requires_confirmation_by_default(id), expected, "tool '{id}'");
         }
     }
 

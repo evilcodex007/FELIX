@@ -993,6 +993,168 @@ async fn execute_tool(
                 .map_err(db_err)?;
             Ok(json!(rows))
         }
+        "create_event" => {
+            let title = call.arguments.get("title").and_then(|v| v.as_str()).ok_or("missing 'title'")?.to_string();
+            let start_at = call.arguments.get("start_at").and_then(|v| v.as_str()).ok_or("missing 'start_at'")?.to_string();
+            let end_at = call.arguments.get("end_at").and_then(|v| v.as_str());
+            let all_day = call.arguments.get("all_day").and_then(|v| v.as_bool()).unwrap_or(false);
+            let conn = state.db.conn.lock().map_err(db_err)?;
+            let id = uuid::Uuid::new_v4().to_string();
+            conn.execute(
+                "INSERT INTO calendar_events (id, title, start_at, end_at, all_day) VALUES (?1, ?2, ?3, ?4, ?5)",
+                params![id, title, start_at, end_at, all_day as i64],
+            )
+            .map_err(db_err)?;
+            Ok(json!({ "id": id, "title": title, "startAt": start_at }))
+        }
+        "get_today_schedule" => {
+            let today = chrono::Local::now().format("%Y-%m-%d").to_string();
+            let conn = state.db.conn.lock().map_err(db_err)?;
+            let mut task_stmt = conn
+                .prepare("SELECT title, due_time, priority FROM tasks WHERE completed = 0 AND due_date = ?1 ORDER BY due_time ASC")
+                .map_err(db_err)?;
+            let tasks: Vec<Value> = task_stmt
+                .query_map(params![today], |r| {
+                    Ok(json!({ "title": r.get::<_, String>(0)?, "dueTime": r.get::<_, Option<String>>(1)?, "priority": r.get::<_, String>(2)? }))
+                })
+                .map_err(db_err)?
+                .collect::<Result<Vec<_>, _>>()
+                .map_err(db_err)?;
+            let mut event_stmt = conn
+                .prepare("SELECT title, start_at FROM calendar_events WHERE recurring_rule IS NULL AND date(start_at) = ?1 ORDER BY start_at ASC")
+                .map_err(db_err)?;
+            let events: Vec<Value> = event_stmt
+                .query_map(params![today], |r| {
+                    Ok(json!({ "title": r.get::<_, String>(0)?, "startAt": r.get::<_, String>(1)? }))
+                })
+                .map_err(db_err)?
+                .collect::<Result<Vec<_>, _>>()
+                .map_err(db_err)?;
+            Ok(json!({ "date": today, "tasks": tasks, "events": events }))
+        }
+        "get_week_summary" => {
+            let end = chrono::Local::now().format("%Y-%m-%d").to_string();
+            let start = (chrono::Local::now() - chrono::Duration::days(6)).format("%Y-%m-%d").to_string();
+            let conn = state.db.conn.lock().map_err(db_err)?;
+            let tasks_completed: i64 = conn
+                .query_row(
+                    "SELECT COUNT(*) FROM tasks WHERE completed = 1 AND completed_at IS NOT NULL AND date(completed_at) BETWEEN ?1 AND ?2",
+                    params![start, end],
+                    |r| r.get(0),
+                )
+                .unwrap_or(0);
+            let exercise_minutes: i64 = conn
+                .query_row(
+                    "SELECT COALESCE(SUM(duration_minutes), 0) FROM workout_logs WHERE date(logged_at) BETWEEN ?1 AND ?2",
+                    params![start, end],
+                    |r| r.get(0),
+                )
+                .unwrap_or(0);
+            let study_minutes: i64 = conn
+                .query_row(
+                    "SELECT COALESCE(SUM(duration_minutes), 0) FROM study_sessions WHERE date(started_at) BETWEEN ?1 AND ?2",
+                    params![start, end],
+                    |r| r.get(0),
+                )
+                .unwrap_or(0);
+            let journal_entries: i64 = conn
+                .query_row(
+                    "SELECT COUNT(*) FROM journal_entries WHERE entry_date BETWEEN ?1 AND ?2",
+                    params![start, end],
+                    |r| r.get(0),
+                )
+                .unwrap_or(0);
+            Ok(json!({
+                "rangeStart": start, "rangeEnd": end,
+                "tasksCompleted": tasks_completed,
+                "exerciseMinutes": exercise_minutes,
+                "studyMinutes": study_minutes,
+                "journalEntries": journal_entries,
+            }))
+        }
+        "log_habit" => {
+            let habit_name = call.arguments.get("habit_name").and_then(|v| v.as_str()).ok_or("missing 'habit_name'")?;
+            let date = call
+                .arguments
+                .get("date")
+                .and_then(|v| v.as_str())
+                .map(|s| s.to_string())
+                .unwrap_or_else(|| chrono::Local::now().format("%Y-%m-%d").to_string());
+            let conn = state.db.conn.lock().map_err(db_err)?;
+            let habit_id: String = conn
+                .query_row(
+                    "SELECT id FROM habits WHERE lower(name) = lower(?1) AND archived = 0 LIMIT 1",
+                    params![habit_name],
+                    |r| r.get(0),
+                )
+                .map_err(|_| format!("no habit named '{habit_name}' was found"))?;
+            conn.execute(
+                "INSERT OR IGNORE INTO habit_logs (habit_id, logged_at, value) VALUES (?1, ?2, 1)",
+                params![habit_id, date],
+            )
+            .map_err(db_err)?;
+            Ok(json!({ "habit": habit_name, "date": date }))
+        }
+        "log_water" => {
+            let amount_ml = call.arguments.get("amount_ml").and_then(|v| v.as_i64()).ok_or("missing 'amount_ml'")?;
+            let conn = state.db.conn.lock().map_err(db_err)?;
+            conn.execute(
+                "INSERT INTO water_logs (amount_ml, logged_at) VALUES (?1, datetime('now'))",
+                params![amount_ml],
+            )
+            .map_err(db_err)?;
+            Ok(json!({ "amountMl": amount_ml }))
+        }
+        "log_exercise" => {
+            let category = call.arguments.get("category").and_then(|v| v.as_str()).ok_or("missing 'category'")?.to_string();
+            let duration_minutes = call.arguments.get("duration_minutes").and_then(|v| v.as_i64());
+            let notes = call.arguments.get("notes").and_then(|v| v.as_str());
+            let conn = state.db.conn.lock().map_err(db_err)?;
+            conn.execute(
+                "INSERT INTO workout_logs (routine_name, category, duration_minutes, notes, logged_at) VALUES (?1, ?1, ?2, ?3, datetime('now'))",
+                params![category, duration_minutes, notes],
+            )
+            .map_err(db_err)?;
+            Ok(json!({ "category": category, "durationMinutes": duration_minutes }))
+        }
+        "complete_skincare_routine" => {
+            let routine_name = call.arguments.get("routine_name").and_then(|v| v.as_str()).ok_or("missing 'routine_name'")?;
+            let date = call
+                .arguments
+                .get("date")
+                .and_then(|v| v.as_str())
+                .map(|s| s.to_string())
+                .unwrap_or_else(|| chrono::Local::now().format("%Y-%m-%d").to_string());
+            let conn = state.db.conn.lock().map_err(db_err)?;
+            let routine_id: String = conn
+                .query_row(
+                    "SELECT id FROM skincare_routines WHERE lower(name) = lower(?1) OR lower(time_of_day) = lower(?1) LIMIT 1",
+                    params![routine_name],
+                    |r| r.get(0),
+                )
+                .map_err(|_| format!("no skincare routine named '{routine_name}' was found"))?;
+            conn.execute(
+                "INSERT INTO routine_completions (id, routine_id, completed_date, completed_step_ids)
+                 VALUES (?1, ?2, ?3, '[]')
+                 ON CONFLICT (routine_id, completed_date) DO NOTHING",
+                params![uuid::Uuid::new_v4().to_string(), routine_id, date],
+            )
+            .map_err(db_err)?;
+            Ok(json!({ "routine": routine_name, "date": date }))
+        }
+        "create_reminder" => {
+            let label = call.arguments.get("label").and_then(|v| v.as_str()).ok_or("missing 'label'")?.to_string();
+            let fire_at = call.arguments.get("fire_at").and_then(|v| v.as_str()).ok_or("missing 'fire_at'")?.to_string();
+            let conn = state.db.conn.lock().map_err(db_err)?;
+            let id = uuid::Uuid::new_v4().to_string();
+            conn.execute(
+                "INSERT INTO reminders (id, label, schedule_rule, kind, fire_at, next_fire_at, category, timezone)
+                 VALUES (?1, ?2, 'once', 'one_time', ?3, ?3, 'general', 'system')",
+                params![id, label, fire_at],
+            )
+            .map_err(db_err)?;
+            Ok(json!({ "id": id, "label": label, "fireAt": fire_at }))
+        }
         "open_app" | "change_theme" | "set_companion_visible" => {
             delegate_to_frontend(app, state, execution_id, call).await
         }

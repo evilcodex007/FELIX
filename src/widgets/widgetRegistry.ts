@@ -3,6 +3,14 @@ import type { WidgetType } from "./widgetTypes";
 import { ClockWidget } from "./ClockWidget";
 import { DateWidget } from "./DateWidget";
 import { QuoteWidget } from "./QuoteWidget";
+import { TodayScheduleWidget } from "./TodayScheduleWidget";
+import { TaskProgressWidget } from "./TaskProgressWidget";
+import { HabitTrackerWidget } from "./HabitTrackerWidget";
+import { WaterTrackerWidget } from "./WaterTrackerWidget";
+import { NextReminderWidget } from "./NextReminderWidget";
+import { StudyTimerWidget } from "./StudyTimerWidget";
+import { MonthlyCalendarWidget } from "./MonthlyCalendarWidget";
+import { WeeklyGoalsWidget } from "./WeeklyGoalsWidget";
 
 export interface WidgetDefinition {
   type: WidgetType;
@@ -34,6 +42,74 @@ export const WIDGET_REGISTRY: Record<WidgetType, WidgetDefinition> = {
     component: QuoteWidget,
     defaultSize: { width: 224, height: 112 },
   },
+  "today-schedule": {
+    type: "today-schedule",
+    title: "Today's Schedule",
+    icon: "CalendarClock",
+    component: TodayScheduleWidget,
+    defaultSize: { width: 224, height: 148 },
+  },
+  "task-progress": {
+    type: "task-progress",
+    title: "Task Progress",
+    icon: "CheckSquare",
+    component: TaskProgressWidget,
+    defaultSize: { width: 176, height: 128 },
+  },
+  "habit-tracker": {
+    type: "habit-tracker",
+    title: "Habit Tracker",
+    icon: "Flame",
+    component: HabitTrackerWidget,
+    defaultSize: { width: 192, height: 148 },
+  },
+  "water-tracker": {
+    type: "water-tracker",
+    title: "Water Tracker",
+    icon: "Droplet",
+    component: WaterTrackerWidget,
+    defaultSize: { width: 176, height: 88 },
+  },
+  "next-reminder": {
+    type: "next-reminder",
+    title: "Next Reminder",
+    icon: "BellRing",
+    component: NextReminderWidget,
+    defaultSize: { width: 208, height: 100 },
+  },
+  "study-timer": {
+    type: "study-timer",
+    title: "Study Timer",
+    icon: "GraduationCap",
+    component: StudyTimerWidget,
+    defaultSize: { width: 176, height: 108 },
+  },
+  "monthly-calendar": {
+    type: "monthly-calendar",
+    title: "Monthly Calendar",
+    icon: "CalendarRange",
+    component: MonthlyCalendarWidget,
+    defaultSize: { width: 224, height: 212 },
+  },
+  "weekly-goals": {
+    type: "weekly-goals",
+    title: "Weekly Goals",
+    icon: "Target",
+    component: WeeklyGoalsWidget,
+    defaultSize: { width: 208, height: 148 },
+  },
 };
 
-export const WIDGET_GALLERY_ORDER: WidgetType[] = ["clock", "date", "quote"];
+export const WIDGET_GALLERY_ORDER: WidgetType[] = [
+  "clock",
+  "date",
+  "quote",
+  "today-schedule",
+  "task-progress",
+  "habit-tracker",
+  "water-tracker",
+  "next-reminder",
+  "study-timer",
+  "monthly-calendar",
+  "weekly-goals",
+];
