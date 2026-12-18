@@ -787,7 +787,8 @@ pub fn log_manual_reading_session(
 ) -> Result<(), String> {
     let conn = state.db.conn.lock().map_err(db_err)?;
     let id = uuid::Uuid::new_v4().to_string();
-    let started_at = occurred_on.unwrap_or_else(|| "datetime('now')".to_string());
+    let started_at = occurred_on
+        .unwrap_or_else(|| chrono::Utc::now().format("%Y-%m-%d %H:%M:%S").to_string());
     conn.execute(
         "INSERT INTO reading_sessions (id, book_id, started_at, ended_at, pages_read, duration_seconds, manual)
          VALUES (?1, ?2, ?3, ?3, ?4, ?5, 1)",
