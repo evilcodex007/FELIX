@@ -1,0 +1,248 @@
+/* Phase 5 — PDF reader chrome. Built entirely on the shared --felix-*
+   tokens so every seasonal theme flows through automatically; only the
+   actual page surface (canvas) is deliberately theme-independent when a
+   reading mode other than "theme" is selected, per spec §5/§16: the PDF
+   itself must stay comfortable to read in every season. */
+
+.reader-shell {
+  background: var(--felix-bg);
+  color: var(--felix-text-primary);
+}
+
+.reader-toolbar {
+  background: var(--felix-surface);
+  border-bottom: 1px solid var(--felix-border);
+  backdrop-filter: blur(10px);
+  flex-wrap: wrap;
+}
+
+.reader-group {
+  padding: 2px 6px;
+  border-radius: var(--felix-radius-md);
+  background: var(--felix-surface-alt);
+  border: 1px solid var(--felix-border);
+}
+
+.reader-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--felix-radius-sm);
+  color: var(--felix-text-secondary);
+  transition: background var(--felix-motion-fast) var(--felix-ease-out), color var(--felix-motion-fast);
+}
+.reader-btn:hover:not(:disabled) {
+  background: var(--felix-surface-alt);
+  color: var(--felix-text-primary);
+}
+.reader-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.reader-btn-primary {
+  padding: 6px 14px;
+  border-radius: var(--felix-radius-md);
+  background: var(--felix-primary);
+  color: white;
+  font-size: 0.8rem;
+  transition: background var(--felix-motion-fast);
+}
+.reader-btn-primary:hover:not(:disabled) {
+  background: var(--felix-primary-hover);
+}
+.reader-btn-primary:disabled {
+  opacity: 0.4;
+}
+
+.reader-page-input {
+  width: 42px;
+  text-align: center;
+  background: transparent;
+  border: none;
+  color: var(--felix-text-primary);
+  font-size: 0.8rem;
+}
+.reader-page-input:focus {
+  outline: none;
+}
+
+.reader-select {
+  background: transparent;
+  border: none;
+  color: var(--felix-text-secondary);
+  font-size: 0.75rem;
+  padding: 2px 4px;
+}
+.reader-select:focus {
+  outline: 1px solid var(--felix-accent);
+}
+
+.reader-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--felix-border) transparent;
+}
+
+.reader-page-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100%;
+  padding: 24px 0;
+}
+
+.reader-page-stack {
+  position: relative;
+  box-shadow: var(--felix-shadow-elevated);
+  border-radius: 4px;
+  overflow: hidden;
+  background: white;
+}
+
+.reader-canvas {
+  display: block;
+}
+
+.reader-text-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  line-height: 1;
+  opacity: 1;
+}
+.reader-text-layer span[role="presentation"] {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+}
+.reader-text-layer ::selection {
+  background: rgba(212, 162, 76, 0.4);
+}
+
+.reader-selection-toolbar {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border-radius: var(--felix-radius-md);
+  background: var(--felix-surface-raised, var(--felix-surface));
+  border: 1px solid var(--felix-border);
+  box-shadow: var(--felix-shadow-elevated);
+  transform: translateX(-50%);
+  z-index: 20;
+}
+
+.reader-swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 1px solid var(--felix-border);
+}
+.reader-swatch-inline {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  margin-right: 4px;
+}
+
+.reader-limitation-banner {
+  position: sticky;
+  bottom: 12px;
+  margin: 0 auto;
+  max-width: 420px;
+  text-align: center;
+  font-size: 0.75rem;
+  padding: 8px 14px;
+  border-radius: var(--felix-radius-md);
+  background: var(--felix-surface-alt);
+  border: 1px solid var(--felix-border);
+  color: var(--felix-text-secondary);
+}
+
+.reader-sidebar {
+  width: 280px;
+  flex-shrink: 0;
+  border-left: 1px solid var(--felix-border);
+  background: var(--felix-surface);
+  padding: 14px;
+  overflow-y: auto;
+}
+
+.reader-empty {
+  font-size: 0.78rem;
+  color: var(--felix-text-muted);
+  padding: 8px 0;
+}
+
+.reader-list-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: var(--felix-radius-sm);
+  background: var(--felix-surface-alt);
+  border: 1px solid transparent;
+  font-size: 0.78rem;
+  transition: border-color var(--felix-motion-fast);
+}
+.reader-list-item:hover {
+  border-color: var(--felix-border);
+}
+
+.reader-annotation-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: var(--felix-radius-sm);
+  background: var(--felix-surface-alt);
+  border: 1px solid var(--felix-border);
+}
+
+.reader-search-input {
+  background: var(--felix-surface-alt);
+  border: 1px solid var(--felix-border);
+  border-radius: var(--felix-radius-sm);
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  color: var(--felix-text-primary);
+}
+.reader-search-input:focus {
+  outline: 1px solid var(--felix-accent);
+}
+
+.reader-note-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+}
+.reader-note-modal {
+  width: 360px;
+  padding: 18px;
+  border-radius: var(--felix-radius-lg);
+}
+.reader-note-textarea {
+  width: 100%;
+  min-height: 110px;
+  background: var(--felix-surface-alt);
+  border: 1px solid var(--felix-border);
+  border-radius: var(--felix-radius-sm);
+  padding: 8px 10px;
+  font-size: 0.85rem;
+  color: var(--felix-text-primary);
+  resize: vertical;
+}
+.reader-note-textarea:focus {
+  outline: 1px solid var(--felix-accent);
+}

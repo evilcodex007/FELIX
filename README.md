@@ -8,12 +8,14 @@ Music, Stray Kids, Arcade, Study Studio, Creative Studio, Instruments).
 
 This is **Phase 1 + Phase 2 (desktop refinement) + Phase 3 (FELIX AI —
 the intelligence engine) + Phase 4 (LIFEOS — the complete personal life
-management ecosystem)** of a multi-phase build — see
-`DEVELOPMENT_STATUS.md` for exactly what's implemented vs.
-architected-but-pending, `ARCHITECTURE.md` for how it fits together,
-`docs/FELIX_AI.md` / `docs/PRIVACY_AND_SECURITY.md` for the AI
-companion specifically, and `docs/LIFEOS.md` /
-`docs/CALENDAR_ARCHITECTURE.md` / `docs/REMINDER_ENGINE.md` for LIFEOS.
+management ecosystem) + Phase 5 (BOOKS — the personal digital library
+ecosystem)** of a multi-phase build — see `DEVELOPMENT_STATUS.md` for
+exactly what's implemented vs. architected-but-pending, `ARCHITECTURE.md`
+for how it fits together, `docs/FELIX_AI.md` /
+`docs/PRIVACY_AND_SECURITY.md` for the AI companion specifically,
+`docs/LIFEOS.md` / `docs/CALENDAR_ARCHITECTURE.md` /
+`docs/REMINDER_ENGINE.md` for LIFEOS, and `docs/BOOKS.md` /
+`docs/BOOKS_ARCHITECTURE.md` for BOOKS.
 
 ## What's real right now
 
@@ -62,6 +64,17 @@ companion specifically, and `docs/LIFEOS.md` /
   database-backed, never fabricated) extend Phase 2's widget system and
   Phase 3's tool-calling respectively. See `docs/LIFEOS.md`,
   `docs/CALENDAR_ARCHITECTURE.md`, and `docs/REMINDER_ENGINE.md`.
+- **BOOKS (Phase 5)**: a personal digital library — a real in-app PDF
+  reader (pdf.js) with genuine text-layer search and highlighting (an
+  honest limitation banner, never a silent failure, on PDFs with no
+  extractable text layer), PDF import with duplicate detection and an
+  honest want-to-read-vs-owned distinction, legitimate metadata-only
+  book discovery for Want to Read (never pirated sources or download
+  links), reading sessions and statistics that are never fabricated,
+  gentle (never guilt-inducing) reading goals, and a reading journal —
+  all reusing FELIX's existing dock, widget, theme, and FELIX AI
+  tool-calling systems. See `docs/BOOKS.md`, `docs/BOOKS_ARCHITECTURE.md`,
+  and `docs/BOOKS_TESTING.md`.
 
 ## Quick start
 
@@ -117,6 +130,15 @@ machine** — this container cannot produce a `.msi`/`.exe`.
 - [`docs/LIFEOS_TESTING.md`](./docs/LIFEOS_TESTING.md) — exactly what was
   tested/screenshotted for LIFEOS, including two real bugs found and
   fixed during interactive verification.
+- [`docs/BOOKS.md`](./docs/BOOKS.md) — BOOKS's feature set, product
+  decisions, and the honesty constraints around highlighting, discovery,
+  goals, and statistics.
+- [`docs/BOOKS_ARCHITECTURE.md`](./docs/BOOKS_ARCHITECTURE.md) — the
+  module's technical shape: data flow, PDF import pipeline, reader
+  internals, and FELIX AI integration.
+- [`docs/BOOKS_TESTING.md`](./docs/BOOKS_TESTING.md) — exactly what was
+  tested/screenshotted for BOOKS, a real defect found and fixed, a
+  test-harness pitfall worth recording, and the disclosed Windows gap.
 
 ## Project layout
 

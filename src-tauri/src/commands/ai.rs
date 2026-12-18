@@ -1155,6 +1155,94 @@ async fn execute_tool(
             .map_err(db_err)?;
             Ok(json!({ "id": id, "label": label, "fireAt": fire_at }))
         }
+        "list_library_books" => {
+            let status = call.arguments.get("status").and_then(|v| v.as_str());
+            let conn = state.db.conn.lock().map_err(db_err)?;
+            let sql = if status.is_some() {
+                "SELECT title, author, status FROM books WHERE status = ?1 ORDER BY updated_at DESC LIMIT 40"
+            } else {
+                "SELECT title, author, status FROM books ORDER BY updated_at DESC LIMIT 40"
+            };
+            let mut stmt = conn.prepare(sql).map_err(db_err)?;
+            let map_row = |r: &rusqlite::Row| {
+                Ok(json!({
+                    "title": r.get::<_, String>(0)?,
+                    "author": r.get::<_, Option<String>>(1)?,
+                    "status": r.get::<_, String>(2)?,
+                }))
+            };
+            let rows: Vec<Value> = if let Some(s) = status {
+                stmt.query_map(params![s], map_row).map_err(db_err)?.collect::<Result<Vec<_>, _>>().map_err(db_err)?
+            } else {
+                stmt.query_map([], map_row).map_err(db_err)?.collect::<Result<Vec<_>, _>>().map_err(db_err)?
+            };
+            Ok(json!(rows))
+        }
+        "get_reading_progress" => {
+            let title = call.arguments.get("title").and_then(|v| v.as_str()).ok_or("missing 'title'")?;
+            let conn = state.db.conn.lock().map_err(db_err)?;
+            let (book_id, book_title): (String, String) = conn
+                .query_row(
+                    "SELECT id, title FROM books WHERE lower(title) LIKE lower(?1) LIMIT 1",
+                    params![format!("%{title}%")],
+                    |r| Ok((r.get(0)?, r.get(1)?)),
+                )
+                .map_err(|_| format!("no book matching '{title}' was found in the library"))?;
+            let progress = conn
+                .query_row(
+                    "SELECT current_page, total_pages, percent_complete FROM book_progress WHERE book_id = ?1",
+                    params![book_id],
+                    |r| {
+                        Ok(json!({
+                            "currentPage": r.get::<_, i64>(0)?,
+                            "totalPages": r.get::<_, Option<i64>>(1)?,
+                            "percentComplete": r.get::<_, f64>(2)?,
+                        }))
+                    },
+                )
+                .ok();
+            Ok(json!({ "title": book_title, "progress": progress }))
+        }
+        "recommend_next_book" => {
+            let conn = state.db.conn.lock().map_err(db_err)?;
+            let mut stmt = conn
+                .prepare("SELECT title, author, genre FROM books WHERE status = 'want_to_read' ORDER BY added_at ASC LIMIT 5")
+                .map_err(db_err)?;
+            let rows: Vec<Value> = stmt
+                .query_map([], |r| {
+                    Ok(json!({
+                        "title": r.get::<_, String>(0)?,
+                        "author": r.get::<_, Option<String>>(1)?,
+                        "genre": r.get::<_, Option<String>>(2)?,
+                    }))
+                })
+                .map_err(db_err)?
+                .collect::<Result<Vec<_>, _>>()
+                .map_err(db_err)?;
+            if rows.is_empty() {
+                Ok(json!({ "candidates": [], "note": "The Want to Read shelf is empty, so there's nothing to recommend from the user's own library." }))
+            } else {
+                Ok(json!({ "candidates": rows }))
+            }
+        }
+        "set_book_reading_status" => {
+            let title = call.arguments.get("title").and_then(|v| v.as_str()).ok_or("missing 'title'")?;
+            let status = call.arguments.get("status").and_then(|v| v.as_str()).ok_or("missing 'status'")?;
+            let conn = state.db.conn.lock().map_err(db_err)?;
+            let book_id: String = conn
+                .query_row(
+                    "SELECT id FROM books WHERE lower(title) LIKE lower(?1) LIMIT 1",
+                    params![format!("%{title}%")],
+                    |r| r.get(0),
+                )
+                .map_err(|_| format!("no book matching '{title}' was found in the library"))?;
+            conn.execute(
+                "UPDATE books SET status = ?1, updated_at = datetime('now') WHERE id = ?2",
+                params![status, book_id],
+            )
+            .map_err(db_err)?;
+            Ok(json!({ "title": title, "status": status }))
+        }
         "open_app" | "change_theme" | "set_companion_visible" => {
             delegate_to_frontend(app, state, execution_id, call).await
         }

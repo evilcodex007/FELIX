@@ -11,6 +11,7 @@ import { NextReminderWidget } from "./NextReminderWidget";
 import { StudyTimerWidget } from "./StudyTimerWidget";
 import { MonthlyCalendarWidget } from "./MonthlyCalendarWidget";
 import { WeeklyGoalsWidget } from "./WeeklyGoalsWidget";
+import { ContinueReadingWidget } from "./ContinueReadingWidget";
 
 export interface WidgetDefinition {
   type: WidgetType;
@@ -98,6 +99,13 @@ export const WIDGET_REGISTRY: Record<WidgetType, WidgetDefinition> = {
     component: WeeklyGoalsWidget,
     defaultSize: { width: 208, height: 148 },
   },
+  "continue-reading": {
+    type: "continue-reading",
+    title: "Continue Reading",
+    icon: "BookOpen",
+    component: ContinueReadingWidget,
+    defaultSize: { width: 208, height: 136 },
+  },
 };
 
 export const WIDGET_GALLERY_ORDER: WidgetType[] = [
@@ -112,4 +120,5 @@ export const WIDGET_GALLERY_ORDER: WidgetType[] = [
   "study-timer",
   "monthly-calendar",
   "weekly-goals",
+  "continue-reading",
 ];

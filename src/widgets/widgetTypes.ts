@@ -10,7 +10,8 @@ export type WidgetType =
   | "next-reminder"
   | "study-timer"
   | "monthly-calendar"
-  | "weekly-goals";
+  | "weekly-goals"
+  | "continue-reading";
 
 export interface WidgetInstance {
   id: string;

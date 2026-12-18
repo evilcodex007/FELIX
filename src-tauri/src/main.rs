@@ -2,6 +2,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod ai;
+mod book_types;
 mod commands;
 mod db;
 mod lifeos_types;
@@ -34,6 +35,7 @@ fn main() {
         ))
         .plugin(tauri_plugin_window_state::Builder::default().build())
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let app_data_dir = app.path().app_data_dir()?;
             let database = Database::init(&app_data_dir)?;
@@ -206,6 +208,41 @@ fn main() {
             commands::lifeos_settings::get_lifeos_settings,
             commands::lifeos_settings::save_lifeos_settings,
             commands::lifeos_analytics::get_productivity_summary,
+            commands::books::list_books,
+            commands::books::get_book,
+            commands::books::save_book,
+            commands::books::delete_book,
+            commands::books::set_book_status,
+            commands::books::set_book_favorite,
+            commands::books::import_book_files,
+            commands::books::check_missing_files,
+            commands::books::read_book_file,
+            commands::books::save_book_progress,
+            commands::books::list_shelves,
+            commands::books::save_shelf,
+            commands::books::delete_shelf,
+            commands::books::set_shelf_membership,
+            commands::books::list_bookmarks,
+            commands::books::add_bookmark,
+            commands::books::delete_bookmark,
+            commands::books::list_annotations,
+            commands::books::save_annotation,
+            commands::books::delete_annotation,
+            commands::books::list_reading_sessions,
+            commands::books::start_reading_session,
+            commands::books::end_reading_session,
+            commands::books::log_manual_reading_session,
+            commands::books::delete_reading_session,
+            commands::books::list_reading_goals,
+            commands::books::save_reading_goal,
+            commands::books::delete_reading_goal,
+            commands::books::list_book_journal_entries,
+            commands::books::save_book_journal_entry,
+            commands::books::delete_book_journal_entry,
+            commands::books::set_book_tags,
+            commands::books::get_reading_stats,
+            commands::books::search_book_metadata,
+            commands::books::add_discovered_book,
         ])
         .run(tauri::generate_context!())
         .expect("error while running the FELIX application");

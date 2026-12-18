@@ -1,9 +1,47 @@
 # FELIX — Development Status
 
 Read this file at the start of any new development session before
-continuing. Last updated: Phase 4b visual overhaul + its follow-up visual
-quality audit (see `docs/VISUAL_AUDIT_PHASE4B.md`). Phase 5 (Books) is
-paused until this audit is reviewed.
+continuing. Last updated: Phase 5 (BOOKS — the personal digital library
+ecosystem), branch `phase-5-books`.
+
+## Completed features (Phase 5 — BOOKS, branch `phase-5-books`)
+
+A complete personal digital library: real PDF import (SHA-256 duplicate
+detection, `lopdf` metadata extraction with graceful fallbacks) and an
+in-app reader (pdf.js) with genuine text-layer search and highlighting —
+an honest limitation banner, never a silent failure, when a PDF has no
+extractable text layer. An honest want-to-read-vs-owned distinction
+throughout (a book without a file opens its detail page, never the
+reader). Legitimate metadata-only discovery via the Google Books API for
+Want to Read — never pirated sources, scraping, or download links — with
+a correctly-handled honest fallback when the public API rate-limits
+(HTTP 429). Reading sessions, a streak calculation, and statistics that
+render an honest empty state rather than a fabricated number when there
+is no underlying data. Gentle, never guilt-inducing reading goals
+(annual/monthly/daily; books/pages/minutes), with progress shown only
+for what the stats layer can actually compute today. A reading journal
+(reflections/quotes/reviews, tags, favourites). A Book Detail modal
+reachable from both an explicit "book details" affordance and double-
+click, not only the latter (see below — the double-click path alone was
+unreachable for a book with a file, since the row's single-click always
+navigates to the reader first). FELIX AI tool-calling extended with
+library-scoped read/action tools, reusing Phase 3's existing backend-
+mediated, permission-gated architecture unchanged. Desktop/dock/widget/
+theme integration reuses Phase 2's existing systems unchanged. New
+migration `0006_books.sql` extends the Phase-1 placeholder book tables
+rather than creating parallel ones. See `docs/BOOKS.md`,
+`docs/BOOKS_ARCHITECTURE.md`, and `docs/BOOKS_TESTING.md` for full detail.
+
+Two real defects were found and fixed during interactive verification
+(not just unit tests — see `docs/BOOKS_TESTING.md`): (1) the Library
+list view's `ListRow` wrapped `BookCover` in a conflicting-width div,
+letting the cover's box-shadow visually overlap the first couple of
+characters of the title/author text; (2) a book with an attached file had
+no reachable path to its own Book Detail modal, because the row's
+`onClick` (which opens the reader) always fires before a second click can
+register as the `onDoubleClick` the detail modal depended on — fixed by
+adding an explicit ⓘ "book details" affordance to both the grid tile and
+list row.
 
 ## Completed features (Phase 4b follow-up — visual quality audit, branch `phase-4b-visual-audit`)
 
@@ -335,6 +373,19 @@ Tracker's "+250ml" button clicked, confirmed updating live through a
 real SQLite round trip), and the two real bugs that pass found and
 fixed (see above).
 
+Phase 5's BOOKS was verified the same interactive way — see
+`docs/BOOKS_TESTING.md` for the full list: a real 12-page test PDF
+imported through the actual native GTK file dialog; the reader's
+text-layer search and highlighting confirmed genuine (not just visually
+present) by inspecting the resulting `<mark>` elements and the
+Highlights & notes sidebar; a journal entry and a reading goal each
+confirmed persisted with a direct SQLite query against the live
+database; the Discover section's honest rate-limit fallback confirmed
+against a real (not mocked) Google Books API 429; and the two real bugs
+found and fixed (see above). **Verified on Linux only** — no Windows
+build or runtime pass was performed for BOOKS this phase; see
+`docs/BOOKS_TESTING.md`'s "Known, disclosed gap: Windows" section.
+
 ## Known limitations / honest gaps
 
 - Companion art is a procedural placeholder (clearly watermarked), not
@@ -373,6 +424,15 @@ fixed (see above).
   dependency was added). See `docs/REMINDER_ENGINE.md` and
   `docs/CALENDAR_ARCHITECTURE.md` for exactly where these boundaries
   are and why. Both need a pass on your actual HP Victus laptop.
+- **Phase 5**: no cover-image extraction from the PDF itself yet — covers
+  are a generated placeholder (title/author on a tinted panel) unless
+  metadata search supplied a real cover URL. Goal progress is only
+  tracked for the annual books metric; other period/metric combinations
+  show an honest "not tracked yet" state. Verified on Linux only — no
+  Windows build/runtime pass for BOOKS; the native file-picker's `Ctrl+L`
+  path-entry flow used here is GTK-specific and has not been checked
+  against the Windows file picker. See `docs/BOOKS.md`'s "Known
+  limitations" and `docs/BOOKS_TESTING.md`'s Windows section.
 - `npm audit` is clean (0 vulnerabilities) as of this writing.
 
 ## Important architectural decisions
@@ -485,6 +545,21 @@ fixed (see above).
    reminder at its own zone's wall-clock time — the one deliberate scope
    cut this phase made (see `docs/CALENDAR_ARCHITECTURE.md` and
    `docs/REMINDER_ENGINE.md`).
-6. Begin whichever later-phase module (Books, Music, Stray Kids, Arcade,
-   Study Studio, Creative Studio, Instruments) is next against the
-   tables `0002_future_modules.sql` already created for it.
+6. **You**: give BOOKS a pass on your actual Windows machine — in
+   particular the native file-picker import flow (this phase's
+   verification used a GTK-specific `Ctrl+L` path-entry interaction that
+   has no equivalent to check against the real Windows file picker), and
+   confirm a real Google Books API round trip from an unrestricted
+   network (this phase only observed a genuine rate limit from this
+   container, never a successful result).
+7. Add real cover-image extraction from a PDF's embedded first page or
+   thumbnail, so an imported book doesn't fall back to the generated
+   title/author placeholder cover when Discover metadata didn't supply
+   one.
+8. Extend reading-goal progress tracking beyond the annual books metric
+   (monthly/daily, pages/minutes) once finer-grained session aggregation
+   is built — today those honestly show "not tracked yet" rather than a
+   fabricated number (see `docs/BOOKS.md`).
+9. Begin whichever later-phase module (Music, Stray Kids, Arcade, Study
+   Studio, Creative Studio, Instruments) is next against the tables
+   `0002_future_modules.sql` already created for it.

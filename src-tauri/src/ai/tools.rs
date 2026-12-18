@@ -55,12 +55,24 @@ pub const ALL_TOOL_IDS: &[&str] = &[
     "log_exercise",
     "complete_skincare_routine",
     "create_reminder",
+    "list_library_books",
+    "get_reading_progress",
+    "recommend_next_book",
+    "set_book_reading_status",
 ];
 
 /// Tools with an observable side effect default to requiring explicit
 /// user confirmation before they run; read-only tools do not.
 pub fn requires_confirmation_by_default(tool_id: &str) -> bool {
-    !matches!(tool_id, "list_tasks" | "get_today_schedule" | "get_week_summary")
+    !matches!(
+        tool_id,
+        "list_tasks"
+            | "get_today_schedule"
+            | "get_week_summary"
+            | "list_library_books"
+            | "get_reading_progress"
+            | "recommend_next_book"
+    )
 }
 
 pub fn tool_schemas() -> Vec<ToolSchema> {
@@ -209,6 +221,49 @@ pub fn tool_schemas() -> Vec<ToolSchema> {
                 "required": ["label", "fire_at"]
             }),
         },
+        ToolSchema {
+            name: "list_library_books",
+            description: "List books in the user's Books library, real data only. Can filter by reading status.",
+            parameters: json!({
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "enum": ["want_to_read", "reading", "completed", "on_hold", "dnf"],
+                        "description": "Only return books with this status; omit to return all."
+                    }
+                }
+            }),
+        },
+        ToolSchema {
+            name: "get_reading_progress",
+            description: "Get the stored reading progress (current page, total pages, percent complete) for one of the user's books by title.",
+            parameters: json!({
+                "type": "object",
+                "properties": { "title": { "type": "string" } },
+                "required": ["title"]
+            }),
+        },
+        ToolSchema {
+            name: "recommend_next_book",
+            description: "Suggest what to read next, picked only from the user's own Want to Read shelf — never an invented or external title.",
+            parameters: json!({ "type": "object", "properties": {} }),
+        },
+        ToolSchema {
+            name: "set_book_reading_status",
+            description: "Change one of the user's existing books' reading status (e.g. start reading it, or mark it completed).",
+            parameters: json!({
+                "type": "object",
+                "properties": {
+                    "title": { "type": "string" },
+                    "status": {
+                        "type": "string",
+                        "enum": ["want_to_read", "reading", "completed", "on_hold", "dnf"]
+                    }
+                },
+                "required": ["title", "status"]
+            }),
+        },
     ]
 }
 
@@ -231,7 +286,14 @@ mod tests {
 
     #[test]
     fn only_read_only_tools_skip_confirmation_by_default() {
-        let read_only = ["list_tasks", "get_today_schedule", "get_week_summary"];
+        let read_only = [
+            "list_tasks",
+            "get_today_schedule",
+            "get_week_summary",
+            "list_library_books",
+            "get_reading_progress",
+            "recommend_next_book",
+        ];
         for id in ALL_TOOL_IDS {
             let expected = !read_only.contains(id);
             assert_eq!(requires_confirmation_by_default(id), expected, "tool '{id}'");
