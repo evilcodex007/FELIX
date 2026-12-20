@@ -43,6 +43,33 @@ describe("widgetStore", () => {
     expect(untouched.y).toBe(100);
   });
 
+  it("addWidget cascades a new widget away from one already at the same spot", () => {
+    useWidgetStore.getState().addWidget("clock", { x: 24, y: 88 });
+    useWidgetStore.getState().addWidget("clock", { x: 24, y: 88 });
+
+    const [first, second] = useWidgetStore.getState().widgets;
+    expect(first.x).toBe(24);
+    expect(first.y).toBe(88);
+    // The second widget must not land exactly on the first.
+    expect(second.x === first.x && second.y === first.y).toBe(false);
+    // And their rects must not overlap at all.
+    const overlaps =
+      second.x < first.x + first.width &&
+      second.x + second.width > first.x &&
+      second.y < first.y + first.height &&
+      second.y + second.height > first.y;
+    expect(overlaps).toBe(false);
+  });
+
+  it("addWidget leaves non-overlapping placements exactly where requested", () => {
+    useWidgetStore.getState().addWidget("clock", { x: 24, y: 88 });
+    useWidgetStore.getState().addWidget("date", { x: 800, y: 600 });
+
+    const [, second] = useWidgetStore.getState().widgets;
+    expect(second.x).toBe(800);
+    expect(second.y).toBe(600);
+  });
+
   it("removeWidget removes exactly the targeted widget", () => {
     useWidgetStore.getState().addWidget("clock");
     useWidgetStore.getState().addWidget("quote");

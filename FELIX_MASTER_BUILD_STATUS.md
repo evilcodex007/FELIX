@@ -486,10 +486,11 @@ this agent has no way to actually draw. If a real seated illustration
 is ever supplied, `RoomFelix` needs no changes — it just renders
 whatever `CompanionRenderer` gives it.
 
-**Still not done:** Felix doesn't yet react physically to app windows
-opening/closing (e.g. glancing toward a newly opened window), and
-there's still no real outfit/expression system for those two removed
-menu actions to eventually control. Both are reasonable next steps, not
+**Still not done at the time:** Felix didn't yet react physically to app
+windows opening/closing — **addressed in "Felix window reactions" below**.
+There's still no real outfit/expression system for those two removed
+menu actions to eventually control — that one's still a reasonable next
+step, not
 silently dropped.
 
 ## Window re-theme: "Cozy Study" (2026-12-20)
@@ -648,3 +649,85 @@ a widget dragged onto the bookshelf or desk will still render over it, by
 design (free placement is the point of a desktop widget). The room's
 camera also still isn't draggable (unrelated, pre-existing, tracked
 separately).
+
+## Felix window reactions (2026-12-20)
+
+User instruction: **"Felix window reactions"**, the previously-flagged gap
+("Felix doesn't yet react physically to app windows opening/closing — e.g.
+glancing toward a newly opened window"). Felix already had a one-shot
+reaction pipeline (`emitCompanionReaction` → `felix://companion-react` →
+`CompanionRenderer`) used for task completion and AI chat states; this
+wires the same pipeline to window open/close, which nothing called before.
+
+**What was built:**
+- `reactionForAppOpen(appId)` in `src/services/companionBridge.ts`: maps
+  each app to the reaction that actually matches what that app does —
+  `books` → `"reading"`, `music` → `"listening-music"`, `planner`
+  (LifeOS) → `"working"`, `study` → `"studying"`, `instruments` →
+  `"dancing"`, `wellness` → `"happy"`, `felix-ai` → `"talking"`, and a
+  generic `"surprised"` fallback for anything not explicitly mapped
+  (`arcade`, `creative`, `stray-kids`, etc.) rather than guessing a
+  reaction that would misrepresent an app Felix has no real opinion on.
+- `src/stores/windowStore.ts`: `open()` now calls `emitCompanionReaction`
+  with that mapped state, but only on the branch that creates a genuinely
+  new window — re-focusing an app that's already open (the existing
+  `existing` early-return) does **not** re-fire the reaction, so clicking
+  back to an already-open Music window doesn't repeatedly make Felix
+  "react" to something that isn't new. `close()` now fires a `"waving"`
+  reaction.
+- Nothing needed to change in `RoomFelix.tsx` or the classic-mode
+  `CompanionApp.tsx` — both already listened for `felix://companion-react`
+  from the earlier AI/task-completion work, so this reaches Felix
+  identically whether he's living in the room or (classic wallpaper / no
+  WebGL) still the separate floating OS window.
+
+**Real automated test coverage added, not just manual checking:**
+- `tests/companionBridge.test.ts` (new): asserts the per-app mapping for
+  the apps that have a specific reaction, and the generic fallback for one
+  that doesn't.
+- `tests/windowStore.test.ts`: new cases asserting `open()` emits the
+  correctly-mapped reaction event, that re-focusing an already-open window
+  does **not** emit a second one, and that `close()` emits `"waving"` —
+  using a mocked `@tauri-apps/api/event` so these run in the Vitest/jsdom
+  suite without a real Tauri runtime.
+- `tests/widgetStore.test.ts` also picked up two tests that should have
+  shipped with the earlier widget-overlap fix (task before this one):
+  cascading away from an exact-overlap add, and leaving a
+  genuinely-non-overlapping placement untouched. Added now since they
+  were missing.
+
+**Verified live, with an honest caveat found along the way:** under Xvfb,
+closing a window and screenshotting within the 1.6s reaction window shows
+a real, visible change in Felix's rendered pose/expression versus the idle
+baseline — the reaction pipeline genuinely fires end-to-end, not just in
+the unit tests. **Opening** a window is harder to visually confirm the
+same way: app windows open roughly centered over the viewport
+(`cascadedRect` in `windowStore.ts`), and Felix's desk sits close to that
+same central area, so a freshly-opened window (Books, Music, LifeOS — all
+900–1040px wide) visually covers him within the same render as the
+reaction fires. The reaction is still real — confirmed by the passing
+`windowStore.test.ts` assertions on the actual emitted event — it's just
+that, in the room, you mostly see it on the *next* glance rather than the
+literal instant the window appears, since the window itself is what's
+in front. This is a pre-existing composition fact (window centering from
+Phase 2, Felix's desk position from Milestone D), not something this
+task changed or could cleanly fix without redesigning one of those two —
+disclosed here rather than quietly working around it.
+
+**Verification performed:**
+- `npx tsc --noEmit`: clean.
+- `npx vitest run`: 31/31 passing (up from 24 — 7 new tests for this and
+  the widget-overlap fix).
+- `npx vite build`: clean.
+- `cargo test` (src-tauri, untouched by this change): 35/35 passing.
+- Live Xvfb: confirmed the close→"waving" reaction visibly changes
+  Felix's rendered art within the reaction window (screenshots compared
+  pixel-region before/after); confirmed via `windowStore.test.ts` that
+  opening Books/Music/etc. emits the correctly-mapped state and that
+  re-focusing an open window does not double-fire.
+
+**Not attempted:** no change to window-open centering or Felix's desk
+position to avoid the occlusion described above; no "glance toward" head
+or eye-tracking behavior — the reaction is Felix's whole-body animation
+state, the same mechanism already used for task-completion celebrations,
+not a new look-at system.

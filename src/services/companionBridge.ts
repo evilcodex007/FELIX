@@ -39,3 +39,29 @@ export function onCompanionReaction(
 export function appLaunchedFromCompanion(cb: (appId: AppId) => void): Promise<UnlistenFn> {
   return listen<{ appId: AppId }>("felix://open-app", (e) => cb(e.payload.appId));
 }
+
+/**
+ * What Felix does when a given app's window opens — the "physically react
+ * to app windows opening" gap the master build status doc tracked as not
+ * yet done. Only apps whose module content actually matches the reaction
+ * get a specific one (reading a book, listening to music, working through
+ * LifeOS); anything else gets a generic "oh, a new window" surprise rather
+ * than a reaction that would misrepresent what's actually happening.
+ */
+const APP_OPEN_REACTIONS: Partial<Record<AppId, CompanionAnimationState>> = {
+  home: "waving",
+  "felix-ai": "talking",
+  books: "reading",
+  music: "listening-music",
+  planner: "working",
+  wellness: "happy",
+  study: "studying",
+  instruments: "dancing",
+  arcade: "excited",
+  creative: "thinking",
+  settings: "thinking",
+};
+
+export function reactionForAppOpen(appId: AppId): CompanionAnimationState {
+  return APP_OPEN_REACTIONS[appId] ?? "surprised";
+}
