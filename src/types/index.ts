@@ -69,6 +69,7 @@ export interface ManagedWindow {
 // ---------------------------------------------------------------------------
 
 export type ThemeId =
+  | "cozy-study"
   | "christmas"
   | "halloween"
   | "diwali"
@@ -178,7 +179,7 @@ export interface AppSettings {
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
-  activeTheme: "christmas",
+  activeTheme: "cozy-study",
   autoThemeSwitching: false,
   dockPosition: "bottom",
   dockSize: 64,

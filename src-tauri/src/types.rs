@@ -39,7 +39,7 @@ fn default_room_graphics_quality() -> String {
 impl Default for AppSettings {
     fn default() -> Self {
         Self {
-            active_theme: "christmas".into(),
+            active_theme: "cozy-study".into(),
             auto_theme_switching: false,
             dock_position: "bottom".into(),
             dock_size: 64.0,

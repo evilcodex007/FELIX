@@ -1,0 +1,65 @@
+<svg width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="csWall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2c2030"/>
+      <stop offset="55%" stop-color="#241a22"/>
+      <stop offset="100%" stop-color="#1c1420"/>
+    </linearGradient>
+    <radialGradient id="csLamp" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f3e6d8" stop-opacity="0.8"/>
+      <stop offset="60%" stop-color="#c17a53" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#c17a53" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="csWoodFloor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8a6a4e"/>
+      <stop offset="100%" stop-color="#5c4634"/>
+    </linearGradient>
+    <linearGradient id="csShelf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b08968"/>
+      <stop offset="100%" stop-color="#8a6a4e"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1920" height="1080" fill="url(#csWall)"/>
+  <circle cx="1500" cy="240" r="260" fill="url(#csLamp)"/>
+  <circle cx="1500" cy="240" r="46" fill="#f3e6d8" opacity="0.85"/>
+
+  <!-- wood floor -->
+  <path d="M0 860 Q 480 800 960 850 T 1920 840 L1920 1080 L0 1080 Z" fill="url(#csWoodFloor)"/>
+
+  <!-- bookshelf silhouette -->
+  <g>
+    <rect x="140" y="560" width="340" height="300" rx="10" fill="url(#csShelf)" opacity="0.9"/>
+    <rect x="160" y="590" width="300" height="12" fill="#5c4634" opacity="0.6"/>
+    <rect x="160" y="690" width="300" height="12" fill="#5c4634" opacity="0.6"/>
+    <rect x="160" y="790" width="300" height="12" fill="#5c4634" opacity="0.6"/>
+    <g fill="#9b7fc2" opacity="0.55">
+      <rect x="175" y="605" width="18" height="78"/>
+      <rect x="200" y="600" width="16" height="83"/>
+      <rect x="224" y="608" width="20" height="75"/>
+    </g>
+    <g fill="#6b8e5a" opacity="0.55">
+      <rect x="280" y="705" width="18" height="78"/>
+      <rect x="305" y="700" width="16" height="83"/>
+    </g>
+    <g fill="#c17a53" opacity="0.5">
+      <rect x="360" y="605" width="18" height="78"/>
+      <rect x="385" y="610" width="20" height="73"/>
+    </g>
+  </g>
+
+  <!-- potted plant silhouette -->
+  <g>
+    <path d="M1700 820 Q1680 700 1710 630 M1700 820 Q1720 710 1690 640 M1700 820 Q1660 730 1700 650" stroke="#4f7044" stroke-width="10" fill="none" opacity="0.7"/>
+    <ellipse cx="1710" cy="630" rx="30" ry="22" fill="#6b8e5a" opacity="0.6"/>
+    <ellipse cx="1680" cy="650" rx="26" ry="20" fill="#6b8e5a" opacity="0.55"/>
+    <ellipse cx="1700" cy="660" rx="28" ry="20" fill="#4f7044" opacity="0.5"/>
+    <path d="M1660 820 L1680 880 L1740 880 L1760 820 Z" fill="#c17a53" opacity="0.8"/>
+  </g>
+
+  <!-- soft window glow -->
+  <rect x="900" y="200" width="320" height="420" rx="18" fill="#f3e6d8" opacity="0.06"/>
+  <rect x="900" y="200" width="320" height="420" rx="18" fill="none" stroke="#b08968" stroke-width="10" opacity="0.4"/>
+
+  <rect x="0" y="1000" width="1920" height="80" fill="#9b7fc2" opacity="0.08"/>
+</svg>

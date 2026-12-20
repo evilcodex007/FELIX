@@ -489,3 +489,90 @@ opening/closing (e.g. glancing toward a newly opened window), and
 there's still no real outfit/expression system for those two removed
 menu actions to eventually control. Both are reasonable next steps, not
 silently dropped.
+
+## Window re-theme: "Cozy Study" (2026-12-20)
+
+User instruction: **"Re-theme windows"** — the app-window chrome (Music,
+Books, LifeOS, dock, widgets) still used the "Christmas Wonderland"
+burgundy/gold theme by default, which clashed visually with the warm
+wood/cream/purple cozy room built in the visual-redesign pass. This
+milestone adds a new built-in theme that matches the room and makes it
+the default, without removing the existing seasonal themes.
+
+**What was built:**
+- A new `cozy-study` theme (`src/themes/cozy-study.ts`), added to the
+  existing `ThemeId` union and registered in `THEME_REGISTRY`/
+  `THEME_ORDER` — the theme engine is fully data-driven
+  (`applyThemeToDocument` writes `--felix-*` CSS custom properties that
+  every module already reads), so no component code had to change.
+  Its palette reuses the room's own established colors: `#c17a53`
+  (terracotta, primary) and `#9b7fc2` (the room's purple accent chair)
+  for the accent, `#6b8e5a` (the room's plant green) for secondary, and
+  `#f3e6d8` (the room's cream, already shared with Christmas's
+  `textPrimary`) for text — so window chrome now reads as "cut from the
+  same room" instead of a mismatched dashboard pasted on top of it.
+- A matching code-drawn SVG wallpaper (`public/wallpapers/cozy-study/cozy-study.svg`)
+  for classic (non-room) desktop mode, in the same inline-gradient/shape
+  style as the existing seasonal wallpapers — a plum wall, wood floor,
+  bookshelf and plant silhouette, warm window glow.
+- `ambientEffect: "fireflies"` — checked first that `ParticleField.tsx`
+  actually implements fireflies as a real option (it does); not a stub.
+  `ambientSound: null`, following `minimal-dark`'s precedent, because a
+  pre-existing (not introduced here) issue was found: 4 of the 5 other
+  themes point `ambientSound` at `/themes/<name>/ambient.mp3` files that
+  do not exist anywhere in `public/`, and the field is never read by any
+  audio-playing code in the app at all — it's already dead data. This
+  theme doesn't repeat that; it's disclosed here rather than quietly
+  fixed, since fixing it wasn't part of this task.
+- `DEFAULT_SETTINGS.activeTheme` in `src/types/index.ts` set to
+  `"cozy-study"` so the re-theme is visible out of the box. All existing
+  themes (Christmas, Halloween, Diwali, Spring, etc.) are untouched and
+  still fully selectable from the theme switcher — nothing was removed
+  (directive section 8, preserve existing functionality).
+
+**A real bug found during verification, not just a styling pass:** the
+new default did nothing when first tested live — Books/Music/LifeOS
+windows still rendered in the old burgundy/gold palette. The frontend
+default (`src/types/index.ts`) was correct, but the **Rust backend's own
+`AppSettings::default()`** (`src-tauri/src/types.rs`) independently
+hardcoded `active_theme: "christmas".into()`, and that's the value
+actually written to SQLite for a fresh install — the frontend constant
+is only used before the first settings load completes. Fixed by updating
+that Rust default to `"cozy-study"` too, and added `"cozy-study"` to the
+`change_theme` AI tool's enum (`src-tauri/src/ai/tools.rs`), which had
+the same closed list and would have rejected the new theme id. Caught by
+actually wiping the dev SQLite db and re-launching under Xvfb rather than
+assuming a passing `tsc`/build meant the theme was live — the build was
+green the whole time; only the live screenshot caught this.
+
+**Verification actually performed, not assumed:**
+- `npx tsc --noEmit`: clean.
+- `npx vite build`: clean.
+- `cargo build` (src-tauri): clean (3 pre-existing warnings, unrelated).
+- `cargo test` (src-tauri): 35/35 passing, including after the Rust
+  default-theme fix.
+- `npx vitest run`: 24/24 passing.
+- **Live Xvfb verification** (software GL, `LIBGL_ALWAYS_SOFTWARE=1`),
+  with the dev SQLite db wiped so a fresh install's real defaults were
+  exercised, not a settings row left over from earlier testing:
+  - Cozy room view: dock and clock widget now read as warm plum/terracotta,
+    not the old burgundy/gold.
+  - Books window: "Import PDF" primary button and nav now terracotta,
+    window chrome plum — readable, matches the room.
+  - Music window: same palette, library/search UI readable.
+  - LifeOS window: dashboard, nav, "Ask FELIX" card, streak icon, quick-add
+    button all re-themed and readable — no contrast regressions found
+    against the dark-surface/light-text layout these modules were built for.
+  - Screenshots sent to the user.
+
+**What this does not attempt:** it keeps the same lightness/contrast
+structure as Christmas (dark surfaces, light cream text) rather than
+flipping to a full light theme that would exactly match the reference
+image's bright cream room. A full light-mode flip would require a
+dedicated visual QA pass across every screen of three large modules
+(Music/Books/LifeOS), which were built and tested only against dark
+surfaces — some code (e.g. `hover:bg-white/10`-style overlays) would
+likely read poorly or invisibly on a light background. This was a
+deliberate scope decision to ship a real, verified improvement now
+rather than gamble on an untested full light-mode pass; a true
+light-theme option remains a reasonable future milestone.
