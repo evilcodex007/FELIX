@@ -15,15 +15,19 @@ import {
   WOOD,
 } from "./roomPieces";
 import { RoomHotspot } from "./RoomHotspot";
+import { RoomFelix } from "./RoomFelix";
 
 interface Props {
   highQuality: boolean;
   /** Tints the round window's glass/light-shaft to match the current day/night phase. */
   windowGlow: { color: string; intensity: number };
+  /** False when the user disabled Felix (Settings → "Show Felix"), or the
+   * companion OS window is being used instead (see Desktop.tsx). */
+  showFelix: boolean;
 }
 
 /** The cozy room's full furniture layout, assembled from the primitive pieces. */
-export function RoomScene({ highQuality, windowGlow }: Props) {
+export function RoomScene({ highQuality, windowGlow, showFelix }: Props) {
   return (
     <group>
       {/* Shell — oversized well past the camera frustum so no steep angle
@@ -47,6 +51,7 @@ export function RoomScene({ highQuality, windowGlow }: Props) {
         <Desk position={[1.5, -1.5, -0.6]} />
       </RoomHotspot>
       <Chair position={[1.5, -1.5, 0.4]} />
+      {showFelix && <RoomFelix position={[1.5, -0.55, 0.55]} />}
 
       <RoomHotspot hotspotId="bookshelf" labelOffset={[0, 1.8, 0.2]}>
         <Bookshelf position={[-3.3, -1.5, -1.0]} />

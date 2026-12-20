@@ -5,26 +5,27 @@ import {
   ListChecks,
   BellRing,
   Sparkles,
-  Shirt,
-  Smile,
   Settings2,
 } from "lucide-react";
 import { useCompanionStore } from "./companionStore";
 
 /**
  * The small interaction panel opened by clicking Felix (spec section 7,
- * "Companion interactions"). Each action emits a `felix://open-app` or
- * `felix://companion-action` event that the main desktop window listens
- * for — the companion window never talks to the database or AI service
- * directly, keeping all business logic on the main window / Rust side.
+ * "Companion interactions"). Each action emits a `felix://open-app` event
+ * that the main desktop window listens for — the companion never talks to
+ * the database or AI service directly, keeping all business logic on the
+ * main window / Rust side.
+ *
+ * "Change outfit" and "Change expressions" were removed from here: they
+ * emitted a `felix://companion-action` event that nothing in the codebase
+ * ever listened for, and no outfit/expression picker UI exists anywhere —
+ * they were dead buttons. Re-add them once a real picker exists.
  */
 const ACTIONS = [
   { id: "talk", label: "Talk to Felix", icon: MessageCircle, appId: "felix-ai" },
   { id: "help", label: "Ask for help", icon: Sparkles, appId: "felix-ai" },
   { id: "tasks", label: "Show today's tasks", icon: ListChecks, appId: "planner" },
   { id: "reminders", label: "Check reminders", icon: BellRing, appId: "wellness" },
-  { id: "outfit", label: "Change outfit", icon: Shirt, appId: null },
-  { id: "expression", label: "Change expressions", icon: Smile, appId: null },
   { id: "settings", label: "Companion settings", icon: Settings2, appId: "settings" },
 ] as const;
 
@@ -33,11 +34,7 @@ export function InteractionPanel() {
   const setPanelOpen = useCompanionStore((s) => s.setPanelOpen);
 
   const handleAction = async (action: (typeof ACTIONS)[number]) => {
-    if (action.appId) {
-      await emit("felix://open-app", { appId: action.appId });
-    } else {
-      await emit("felix://companion-action", { action: action.id });
-    }
+    await emit("felix://open-app", { appId: action.appId });
     setPanelOpen(false);
   };
 

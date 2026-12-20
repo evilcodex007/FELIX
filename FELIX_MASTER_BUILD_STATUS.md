@@ -433,3 +433,59 @@ implied as done:**
    continue there. If they want the per-module re-theming or the
    desktop-widget/room-overlap issue addressed first, that's a shorter,
    well-scoped follow-up flagged above.
+
+## Milestone D: Felix Living Inside the Room
+
+The directive's section 4 was explicit: "The current black rectangular
+character overlay is unacceptable... Do not attach Felix to dock icons.
+Felix belongs in the environment." This milestone moves Felix from a
+separate, always-on-top OS window into the 3D room itself.
+
+**What changed (verified: `tsc`, `vite build`, `cargo build`, `cargo
+test` 35/35, `vitest` 24/24, live Xvfb screenshots sent to the user):**
+
+- **`src/desktop/room/RoomFelix.tsx`** (new): renders Felix inside the
+  `Canvas` via `@react-three/drei`'s `<Html>`, anchored at the desk
+  chair's 3D position. It reuses the *exact same* interaction system as
+  the old companion window — `companionStore`, `useIdleBehavior`
+  (drowsy/asleep scheduler), `CompanionRenderer` (same character art),
+  and `InteractionPanel` (click-to-open menu) — only where it's
+  rendered changed, not what it is or how it behaves.
+- **`Desktop.tsx`**: when the room is shown and Felix is enabled, the
+  separate companion OS window is now hidden (`set_companion_visible`,
+  the real Tauri command from an earlier phase) and `RoomFelix` is
+  rendered instead. Switching back to classic wallpaper, or losing
+  WebGL support, restores the old floating-window behavior exactly as
+  it worked before — this preserves existing functionality (directive
+  section 8) rather than deleting the fallback path.
+- **Real bug found and fixed along the way, not just reported:** the
+  interaction panel's "Talk to Felix", "Show today's tasks", "Check
+  reminders" etc. buttons emitted a `felix://open-app` event that
+  **nothing in the codebase ever listened for** — `appLaunchedFromCompanion()`
+  in `companionBridge.ts` existed only as a placeholder with an empty
+  callback. Every one of those buttons was a silent no-op. Fixed by
+  wiring it to `useWindowStore.getState().open(appId)` in `Desktop.tsx`
+  and verified live: clicking "Show today's tasks" now genuinely opens
+  the LifeOS window (screenshot sent to the user).
+- **Two more dead buttons removed, not left in place:** "Change
+  outfit" and "Change expressions" emitted a `felix://companion-action`
+  event that also had no listener anywhere, and no outfit/expression
+  picker UI exists in the app at all. Rather than wire them to
+  something that doesn't exist, they were removed from the panel —
+  adding a fake listener just to make them "do something" would have
+  been new fake functionality, not a fix.
+
+**Honest simplification, stated plainly:** Felix's character art is
+still the same bust-style placeholder (head/torso, no legs) used
+everywhere else in the app — there is no new "seated" pose. He's
+positioned so the art's existing base lines up with the chair seat,
+which reads as "sitting at the desk" without inventing a leg-bend pose
+this agent has no way to actually draw. If a real seated illustration
+is ever supplied, `RoomFelix` needs no changes — it just renders
+whatever `CompanionRenderer` gives it.
+
+**Still not done:** Felix doesn't yet react physically to app windows
+opening/closing (e.g. glancing toward a newly opened window), and
+there's still no real outfit/expression system for those two removed
+menu actions to eventually control. Both are reasonable next steps, not
+silently dropped.

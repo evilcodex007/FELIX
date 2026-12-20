@@ -12,6 +12,8 @@ interface Props {
   quality: "high" | "low";
   /** QA/testing only: forces a specific lighting phase instead of reading the system clock. */
   phaseOverride?: DayPhase;
+  /** False when the user disabled Felix, or the room doesn't own him right now. */
+  showFelix: boolean;
 }
 
 function IdleCameraSway() {
@@ -32,7 +34,7 @@ function IdleCameraSway() {
  * furniture that opens an app is a real, registered app id (roomHotspots.ts);
  * everything else is pure decoration and isn't clickable.
  */
-export function CozyRoom({ quality, phaseOverride }: Props) {
+export function CozyRoom({ quality, phaseOverride, showFelix }: Props) {
   const highQuality = quality === "high";
   const lighting = useDayPhase(phaseOverride);
 
@@ -77,6 +79,7 @@ export function CozyRoom({ quality, phaseOverride }: Props) {
           <RoomScene
             highQuality={highQuality}
             windowGlow={{ color: lighting.windowGlassColor, intensity: lighting.windowGlassIntensity }}
+            showFelix={showFelix}
           />
           {highQuality && (
             <ContactShadows

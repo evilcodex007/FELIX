@@ -33,9 +33,9 @@ export function onCompanionReaction(
   );
 }
 
-export function appLaunchedFromCompanion(): Promise<UnlistenFn> {
-  // Placeholder hook point for Phase 3+: clicking Felix's interaction panel
-  // ("Open his AI conversation", "Show today's tasks", ...) will emit a
-  // `felix://open-app` event the main window listens for here.
-  return listen<{ appId: AppId }>("felix://open-app", () => {});
+/** Clicking an action in Felix's interaction panel ("Talk to Felix", "Show
+ * today's tasks", ...) emits `felix://open-app`; the main window passes the
+ * app id straight to its window store so the app actually opens. */
+export function appLaunchedFromCompanion(cb: (appId: AppId) => void): Promise<UnlistenFn> {
+  return listen<{ appId: AppId }>("felix://open-app", (e) => cb(e.payload.appId));
 }
