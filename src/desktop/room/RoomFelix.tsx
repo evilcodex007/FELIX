@@ -26,6 +26,7 @@ export function RoomFelix({ position }: { position: [number, number, number] }) 
   const animationState = useCompanionStore((s) => s.animationState);
   const setAnimationState = useCompanionStore((s) => s.setAnimationState);
   const outfit = useCompanionStore((s) => s.outfit);
+  const expression = useCompanionStore((s) => s.expression);
   const panelOpen = useCompanionStore((s) => s.panelOpen);
   const setPanelOpen = useCompanionStore((s) => s.setPanelOpen);
 
@@ -80,6 +81,7 @@ export function RoomFelix({ position }: { position: [number, number, number] }) 
           <CompanionRenderer
             state={animationState}
             outfit={outfit}
+            expression={expression}
             size={FELIX_SIZE}
             blinking={blinking}
           />

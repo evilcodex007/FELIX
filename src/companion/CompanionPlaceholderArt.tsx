@@ -1,4 +1,56 @@
-import type { CompanionAnimationState } from "@/types";
+import type { CompanionAnimationState, CompanionExpression, CompanionOutfitId } from "@/types";
+
+/** Color scheme + a small chest accent per outfit, so the five outfit ids
+ * (previously only `christmas-sweater` differed from everything else) each
+ * read as genuinely distinct. */
+const OUTFIT_STYLES: Record<
+  CompanionOutfitId,
+  { base: string; deep: string; trim: string; accent: "snowflake" | "diya" | "bat" | "flower" | null }
+> = {
+  default: { base: "#4a3f63", deep: "#352b4d", trim: "#e3c08a", accent: null },
+  "christmas-sweater": { base: "#7a2b32", deep: "#5c1f26", trim: "#d7ad65", accent: "snowflake" },
+  "diwali-kurta": { base: "#c17a2e", deep: "#8f5518", trim: "#f0c75e", accent: "diya" },
+  "halloween-cloak": { base: "#2e1f3d", deep: "#1c1227", trim: "#e8812e", accent: "bat" },
+  "spring-cardigan": { base: "#7fa86a", deep: "#5c7f4a", trim: "#f2b6c6", accent: "flower" },
+};
+
+function OutfitAccent({ kind, trim }: { kind: "snowflake" | "diya" | "bat" | "flower"; trim: string }) {
+  switch (kind) {
+    case "snowflake":
+      return (
+        <g stroke={trim} strokeWidth="1.6" strokeLinecap="round" opacity="0.9">
+          <path d="M100 184 L100 196 M94 187 L106 193 M106 187 L94 193" />
+        </g>
+      );
+    case "diya":
+      return (
+        <g opacity="0.95">
+          <path d="M92 190 Q100 186 108 190 Q106 198 100 198 Q94 198 92 190 Z" fill={trim} />
+          <path d="M100 180 Q103 185 100 188 Q97 185 100 180 Z" fill="#ffdd88" />
+        </g>
+      );
+    case "bat":
+      return (
+        <path
+          d="M100 188 Q94 180 86 184 Q92 188 92 192 Q96 188 100 192 Q104 188 108 192 Q108 188 114 184 Q106 180 100 188 Z"
+          fill={trim}
+          opacity="0.9"
+        />
+      );
+    case "flower":
+      return (
+        <g fill={trim} opacity="0.95">
+          <circle cx="100" cy="186" r="3" />
+          <circle cx="95" cy="190" r="3" />
+          <circle cx="105" cy="190" r="3" />
+          <circle cx="100" cy="193" r="3" />
+          <circle cx="100" cy="190" r="2.2" fill="#f4ebdd" />
+        </g>
+      );
+    default:
+      return null;
+  }
+}
 
 /**
  * Original, non-celebrity anime-inspired character art for the Felix
@@ -15,24 +67,29 @@ import type { CompanionAnimationState } from "@/types";
  */
 interface Props {
   state: CompanionAnimationState;
-  outfit: string;
+  outfit: CompanionOutfitId;
+  /** Resting mood applied only while `state === "idle"` — any reactive
+   * state (talking, working, sad, ...) keeps its own expression as before. */
+  expression?: CompanionExpression;
   size: number;
   blinking: boolean;
 }
 
-export function CompanionPlaceholderArt({ state, outfit, size, blinking }: Props) {
-  const eyesClosed = blinking || state === "sleeping" || state === "sleepy";
-  const eyesHappy = state === "happy" || state === "celebrating" || state === "excited";
+export function CompanionPlaceholderArt({ state, outfit, expression = "calm", size, blinking }: Props) {
+  const idleMood = state === "idle" ? expression : "calm";
+  const eyesClosed = blinking || state === "sleeping" || state === "sleepy" || idleMood === "sleepy-eyed";
+  const eyesHappy = state === "happy" || state === "celebrating" || state === "excited" || idleMood === "cheerful";
   const eyesWide = state === "surprised";
   const mouthOpen = state === "talking" || state === "surprised" || state === "excited";
-  const mouthSmall = state === "thinking" || state === "sad";
+  const mouthSmall = state === "thinking" || state === "sad" || idleMood === "focused";
   const leaning =
     state === "sleepy" || state === "sleeping" ? 6 : state === "dancing" ? -4 : 0;
   const bob = state === "dancing" || state === "listening-music" || state === "walking";
 
-  const hoodieBase = outfit === "christmas-sweater" ? "#7a2b32" : "#4a3f63";
-  const hoodieDeep = outfit === "christmas-sweater" ? "#5c1f26" : "#352b4d";
-  const hoodieTrim = outfit === "christmas-sweater" ? "#d7ad65" : "#e3c08a";
+  const outfitStyle = OUTFIT_STYLES[outfit] ?? OUTFIT_STYLES.default;
+  const hoodieBase = outfitStyle.base;
+  const hoodieDeep = outfitStyle.deep;
+  const hoodieTrim = outfitStyle.trim;
   const headphoneGlow = state === "listening-music";
 
   return (
@@ -88,6 +145,8 @@ export function CompanionPlaceholderArt({ state, outfit, size, blinking }: Props
         <circle cx="111" cy="178" r="2.6" fill={hoodieTrim} />
         {/* hood trim + collar */}
         <path d="M58 150 Q100 170 142 150 Q100 180 58 150 Z" fill={hoodieTrim} opacity="0.9" />
+        {/* outfit-specific chest accent */}
+        {outfitStyle.accent && <OutfitAccent kind={outfitStyle.accent} trim={hoodieTrim} />}
 
         <ArmsAndAccessories state={state} hoodieBase={hoodieBase} hoodieDeep={hoodieDeep} />
       </g>

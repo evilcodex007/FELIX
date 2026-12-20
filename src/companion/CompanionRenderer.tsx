@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import type { CompanionAnimationState } from "@/types";
+import type { CompanionAnimationState, CompanionExpression, CompanionOutfitId } from "@/types";
 import { getClip } from "./animations";
 import { CompanionPlaceholderArt } from "./CompanionPlaceholderArt";
 
 interface Props {
   state: CompanionAnimationState;
-  outfit: string;
+  outfit: CompanionOutfitId;
+  expression: CompanionExpression;
   size: number;
   blinking: boolean;
 }
@@ -21,7 +22,7 @@ interface Props {
  * animates the real frames instead, and nothing in CompanionApp, the dock,
  * or any module that triggers a reaction has to change.
  */
-export function CompanionRenderer({ state, outfit, size, blinking }: Props) {
+export function CompanionRenderer({ state, outfit, expression, size, blinking }: Props) {
   const clip = getClip(state);
   const [frame, setFrame] = useState(0);
 
@@ -36,7 +37,13 @@ export function CompanionRenderer({ state, outfit, size, blinking }: Props) {
 
   if (!clip.asset) {
     return (
-      <CompanionPlaceholderArt state={state} outfit={outfit} size={size} blinking={blinking} />
+      <CompanionPlaceholderArt
+        state={state}
+        outfit={outfit}
+        expression={expression}
+        size={size}
+        blinking={blinking}
+      />
     );
   }
 

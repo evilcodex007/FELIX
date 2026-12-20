@@ -489,9 +489,8 @@ whatever `CompanionRenderer` gives it.
 **Still not done at the time:** Felix didn't yet react physically to app
 windows opening/closing — **addressed in "Felix window reactions" below**.
 There's still no real outfit/expression system for those two removed
-menu actions to eventually control — that one's still a reasonable next
-step, not
-silently dropped.
+menu actions to eventually control — **addressed in "Outfit/expression
+system" below**.
 
 ## Window re-theme: "Cozy Study" (2026-12-20)
 
@@ -731,3 +730,91 @@ position to avoid the occlusion described above; no "glance toward" head
 or eye-tracking behavior — the reaction is Felix's whole-body animation
 state, the same mechanism already used for task-completion celebrations,
 not a new look-at system.
+
+## Outfit/expression system (2026-12-20)
+
+User instruction: **"Outfit/expression system"** — the second of the two
+gaps left behind when "Change outfit"/"Change expressions" were removed
+from the interaction panel in Milestone D for pointing at nothing real.
+
+**Dead data found and fixed, not just a new feature bolted on:**
+- `companionStore.outfit` had `setOutfit()` defined but **never called
+  anywhere in the codebase** (confirmed by grep) — Felix's outfit was
+  permanently stuck at its hardcoded initial value regardless of theme.
+- Every theme file (`christmas.ts`, `diwali.ts`, `halloween.ts`,
+  `spring.ts`, `cozy-study.ts`, `minimal-dark.ts`, `planned-themes.ts`)
+  defines a `companionOutfit` field, but **`theme.companionOutfit` was
+  never read anywhere outside the theme files themselves** — write-only,
+  dead data, the same pattern as the previously-found dead `ambientSound`
+  fields.
+- `CompanionPlaceholderArt`'s outfit logic was a single binary ternary
+  (`outfit === "christmas-sweater" ? red : purple`), so 4 of the 5
+  defined outfit ids (`diwali-kurta`, `halloween-cloak`,
+  `spring-cardigan`, `default`) all rendered as the exact same generic
+  purple look.
+
+**What was built:**
+- `CompanionOutfitId` and `CompanionExpression` types added to
+  `src/types/index.ts`; `ThemeDefinition.companionOutfit` is now typed
+  to that union instead of a loose `string` (would have caught a typo in
+  any theme file at compile time).
+- `companionStore.ts` now subscribes to both `useThemeStore` and
+  `useSettingsStore` (one-way: neither of those stores imports this one,
+  so no circular import) and keeps `outfit`/`expression` genuinely in
+  sync: `theme.companionOutfit` now actually drives what Felix wears
+  whenever the theme changes, unless the user has set an explicit
+  override (`AppSettings.companionOutfit: "auto" | CompanionOutfitId`,
+  persisted through the existing generic `settingsStore.update()` →
+  `save_settings` path, same as every other setting).
+- `src-tauri/src/types.rs`'s `AppSettings` struct got matching
+  `companion_outfit`/`companion_expression` fields with `#[serde(default
+  = ...)]`, so settings rows saved before this change still deserialize.
+- `CompanionPlaceholderArt.tsx`: replaced the binary ternary with a real
+  `OUTFIT_STYLES` lookup — all five outfits now have distinct
+  base/deep/trim colors (purple hoodie, red-and-gold Christmas sweater,
+  marigold-and-gold Diwali kurta, black-and-orange Halloween cloak,
+  sage-and-pink spring cardigan) plus a small outfit-specific chest
+  accent (snowflake, diya, bat, flower — `default` has none, matching
+  its "nothing special" concept).
+- A real **expression** system, distinct from the already-exhaustive
+  `CompanionAnimationState` reactive overlays (which still always win
+  when one is active): a `CompanionExpression` (`calm` / `cheerful` /
+  `sleepy-eyed` / `focused`) applies only while `state === "idle"`,
+  tweaking the same eyes/mouth derivation the reactive states already
+  use (`cheerful` → happy eyes, `sleepy-eyed` → closed/droopy eyes,
+  `focused` → a small pursed mouth), persisted the same way as outfit.
+- "Change outfit" and "Change expression" are **back** in
+  `InteractionPanel.tsx` — this time as real submenus (6 outfit options
+  including "Match the season (theme)", 4 expression options) with a
+  checkmark on the current choice, each selection calling
+  `useSettingsStore.update(...)` and immediately visible on Felix. This
+  directly closes the loop on the Milestone D removal: the buttons were
+  pulled because nothing backed them, and now something real does.
+
+**Verification performed:**
+- `npx tsc --noEmit`: clean.
+- `npx vite build`: clean.
+- `cargo build` / `cargo test` (src-tauri): clean, 35/35 passing.
+- `npx vitest run`: 35/35 passing (up from 31 — added
+  `tests/companionOutfit.test.ts` with 4 new cases: theme-driven outfit
+  when the override is "auto", an explicit override beating the theme,
+  switching the override back to "auto" re-deriving from the current
+  theme, and an explicit expression choice reaching the companion store).
+- Live Xvfb, fresh-install db: confirmed the default cozy-study/"auto"
+  look is unchanged from before this change (no regression). Opened the
+  interaction panel on Felix in the 3D room, confirmed "Change outfit"
+  and "Change expression" appear with working back-navigation. Selected
+  "Halloween cloak" from the outfit submenu and screenshotted a zoomed
+  crop of Felix: his hoodie visibly switched to the black/plum base with
+  orange drawstrings, orange headphone pads, and the small bat accent on
+  his chest — a genuinely different outfit, not a recolored sliver.
+  Separately selected "Sleepy-eyed" from the expression submenu and
+  screenshotted Felix at idle: his eyes are now closed/drooping with a
+  soft smile, distinct from the default calm look, confirming the
+  expression system changes his resting face for real.
+
+**Not attempted:** no AI tool (`change_theme` etc. in
+`src-tauri/src/ai/tools.rs`) to let the assistant change Felix's outfit
+or expression via chat — nothing asked for that, and the manual picker
+in the interaction panel is a complete, real implementation of what was
+requested on its own.

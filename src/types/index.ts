@@ -115,7 +115,7 @@ export interface ThemeDefinition {
   /** Name of an ambient/ wallpaper overlay effect component, if any. */
   ambientEffect?: "snowfall" | "rain" | "fireflies" | "falling-leaves" | "petals" | null;
   ambientSound?: string | null;
-  companionOutfit: string;
+  companionOutfit: CompanionOutfitId;
   fontDisplay: string;
 }
 
@@ -156,6 +156,19 @@ export interface CompanionPosition {
   y: number;
 }
 
+/** Outfits a theme can dress Felix in, or that the user can pick explicitly. */
+export type CompanionOutfitId =
+  | "default"
+  | "christmas-sweater"
+  | "diwali-kurta"
+  | "halloween-cloak"
+  | "spring-cardigan";
+
+/** A user-selectable resting mood for Felix's idle pose, independent of the
+ * reactive `CompanionAnimationState` overlays (talking, working, etc.), which
+ * still take priority whenever one is active. */
+export type CompanionExpression = "calm" | "cheerful" | "sleepy-eyed" | "focused";
+
 // ---------------------------------------------------------------------------
 // Settings (mirrors src-tauri/migrations settings table)
 // ---------------------------------------------------------------------------
@@ -176,6 +189,10 @@ export interface AppSettings {
   desktopEnvironment: "room" | "classic";
   /** "auto" picks high/low from a real WebGL2-capability check; a user override sticks. */
   roomGraphicsQuality: "auto" | "high" | "low";
+  /** "auto" follows the active theme's `companionOutfit`; anything else is an
+   * explicit user override that sticks across theme changes. */
+  companionOutfit: "auto" | CompanionOutfitId;
+  companionExpression: CompanionExpression;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -192,4 +209,6 @@ export const DEFAULT_SETTINGS: AppSettings = {
   closeToTray: true,
   desktopEnvironment: "room",
   roomGraphicsQuality: "auto",
+  companionOutfit: "auto",
+  companionExpression: "calm",
 };

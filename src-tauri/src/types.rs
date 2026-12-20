@@ -26,6 +26,13 @@ pub struct AppSettings {
     pub desktop_environment: String,
     #[serde(default = "default_room_graphics_quality")]
     pub room_graphics_quality: String,
+    /// "auto" follows the active theme's outfit; anything else is an
+    /// explicit user override. Added after rows already existed, so it
+    /// needs a default for old rows to keep deserializing.
+    #[serde(default = "default_companion_outfit")]
+    pub companion_outfit: String,
+    #[serde(default = "default_companion_expression")]
+    pub companion_expression: String,
 }
 
 fn default_desktop_environment() -> String {
@@ -34,6 +41,14 @@ fn default_desktop_environment() -> String {
 
 fn default_room_graphics_quality() -> String {
     "auto".into()
+}
+
+fn default_companion_outfit() -> String {
+    "auto".into()
+}
+
+fn default_companion_expression() -> String {
+    "calm".into()
 }
 
 impl Default for AppSettings {
@@ -52,6 +67,8 @@ impl Default for AppSettings {
             close_to_tray: true,
             desktop_environment: default_desktop_environment(),
             room_graphics_quality: default_room_graphics_quality(),
+            companion_outfit: default_companion_outfit(),
+            companion_expression: default_companion_expression(),
         }
     }
 }
