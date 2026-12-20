@@ -298,10 +298,12 @@ Music's migration only extends pre-existing unused skeleton tables.
   the room rather than visually "living" inside it (e.g. sitting at the
   desk) — that deeper integration is Milestone D, not yet started.
 - Existing desktop widgets (clock, habits, tasks) render as flat DOM
-  cards on top of the 3D room, the same as they did on top of the flat
-  wallpaper before. They can visually overlap room furniture depending
-  on where the user has placed them; this is pre-existing widget
-  positioning behavior, not something this change altered.
+  cards on top of the 3D room. **Addressed in "Widget overlap fix" below**:
+  widget-vs-widget overlap now has real collision avoidance, and room-mode
+  cards get a pinned-to-the-wall visual treatment instead of looking like a
+  flat tile floating over the scene. A widget can still be dragged onto
+  furniture if the user chooses to — that's unchanged free placement, not
+  a bug.
 - Music has no online streaming, no lyrics, and no "Music Studio"
   songwriting tool — deliberately deferred, see Milestone F above.
   Music is also not yet wired into the FELIX AI tool-bridge the way
@@ -576,3 +578,73 @@ likely read poorly or invisibly on a light background. This was a
 deliberate scope decision to ship a real, verified improvement now
 rather than gamble on an untested full light-mode pass; a true
 light-theme option remains a reasonable future milestone.
+
+## Widget overlap fix (2026-12-20)
+
+User instruction: **"Fix widget overlap"**, the previously-flagged known
+issue ("Existing desktop widgets... can visually overlap room furniture
+depending on where the user has placed them"). Investigating turned up a
+second, more concrete overlap bug alongside the one already on record.
+
+**Bug found and fixed, not just the cosmetic ask:** testing this live
+under Xvfb (dev server, React 18 `StrictMode`) showed **two identical
+Clock widgets** seeded on a fresh install, stacked exactly on top of each
+other — indistinguishable as "one card" until you looked closely, but two
+separate SQLite rows. Root cause: `WidgetLayer`'s one-time fresh-install
+seeding effect guarded itself with `if (!hydrated || widgets.length > 0)
+return`, but `widgets` there is a render-time closure value, not a live
+store read — `StrictMode`'s dev-only double effect invocation can fire
+the effect twice against the *same* `widgets: []` snapshot before the
+first `addWidget` call's state update has caused a re-render, so the
+length check doesn't stop a second seed. Fixed with a `useRef` one-shot
+guard (`seeded.current`) that is independent of render timing, in
+`src/widgets/WidgetLayer.tsx`. (This specific failure mode is dev-only —
+`StrictMode`'s double-invoke behavior doesn't run in a production build —
+but the underlying fragility was real, and the fix makes the seed
+correctly idempotent regardless.)
+
+**The literal "overlap" fix:** added real collision avoidance to
+`useWidgetStore.addWidget` (`src/widgets/widgetStore.ts`) — a
+`findFreePosition` helper that, when a new widget's requested rect would
+overlap an existing widget's, cascades its position in 32px steps
+(Windows/macOS "cascade new window" pattern) until it lands clear, instead
+of ever planting one widget directly on top of another. This fires for
+every `addWidget` call site: the gallery ("Add widget" context menu, at
+the right-clicked point), the legacy-clock migration, and the fresh-install
+seed. **Verified live, not just by reading the code**: the StrictMode
+double-seed above hit this exact path — the second Clock widget cascaded
+to a clean non-overlapping position instead of stacking, which is how the
+bug was caught in the first place. After the `useRef` fix, a fresh
+install now seeds exactly one Clock widget (screenshot below).
+
+**The room-furniture half of the original complaint:** rather than try to
+fence widgets out of the 3D room's furniture (the camera isn't
+draggable, but furniture position is still only approximately knowable in
+screen space, and users can deliberately drag a widget anywhere — that's
+normal desktop-widget behavior, not a bug), widgets in room mode now get
+a small visual treatment tying them into the room's own
+corkboard-and-pinned-note language (there's a literal pinboard on the
+wall already): a short rotated washi-tape strip in the theme's accent
+color at the top of the card, plus a stronger, more contact-shadow-like
+drop shadow. This makes a floating card read as something intentionally
+pinned up in the room rather than a flat dashboard tile pasted over a 3D
+photo. Classic (non-room) wallpaper mode is unchanged — that flat
+background never had this visual mismatch. This is a styling change, not
+a positioning/exclusion-zone system; a widget can still be dragged onto
+furniture if the user chooses to, same as before.
+
+**Verification performed:**
+- `npx tsc --noEmit`: clean.
+- `npx vitest run`: 24/24 passing.
+- `npx vite build`: clean.
+- `cargo test` (src-tauri, unchanged by this fix): 35/35 passing.
+- **Live Xvfb verification**, dev SQLite db wiped for a true fresh
+  install: confirmed exactly one Clock widget seeds (no duplicate), with
+  the new pin/tape accent and stronger shadow visible and matching the
+  room's palette. Screenshots sent to the user.
+
+**Not attempted, stated plainly:** no furniture-exclusion-zone system —
+a widget dragged onto the bookshelf or desk will still render over it, by
+design (free placement is the point of a desktop widget). The room's
+camera also still isn't draggable (unrelated, pre-existing, tracked
+separately).
