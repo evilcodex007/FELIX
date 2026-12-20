@@ -8,6 +8,15 @@ import { useSettingsStore } from "@/stores/settingsStore";
 import { CozyRoom } from "./room/CozyRoom";
 import { RoomErrorBoundary } from "./room/RoomErrorBoundary";
 import { useWebGLSupport } from "./room/useWebGLSupport";
+import type { DayPhase } from "./room/useDayPhase";
+
+/** QA-only: `?felixRoomPhase=day|sunset|night` forces the room's lighting
+ * phase instead of reading the system clock, so the three phases can be
+ * screenshotted on demand. Never read outside this one call. */
+function roomPhaseOverrideFromUrl(): DayPhase | undefined {
+  const value = new URLSearchParams(window.location.search).get("felixRoomPhase");
+  return value === "day" || value === "sunset" || value === "night" ? value : undefined;
+}
 
 export function Desktop() {
   const desktopEnvironment = useSettingsStore((s) => s.settings.desktopEnvironment);
@@ -33,7 +42,7 @@ export function Desktop() {
     <div className="absolute inset-0 overflow-hidden">
       {showRoom ? (
         <RoomErrorBoundary fallback={<Wallpaper />}>
-          <CozyRoom quality={quality} />
+          <CozyRoom quality={quality} phaseOverride={roomPhaseOverrideFromUrl()} />
         </RoomErrorBoundary>
       ) : (
         <Wallpaper />

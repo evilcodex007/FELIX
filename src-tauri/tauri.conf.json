@@ -35,6 +35,8 @@
         "resizable": false,
         "decorations": false,
         "transparent": true,
+        "backgroundColor": [0, 0, 0, 0],
+        "noRedirectionBitmap": true,
         "shadow": false,
         "alwaysOnTop": true,
         "skipTaskbar": true,

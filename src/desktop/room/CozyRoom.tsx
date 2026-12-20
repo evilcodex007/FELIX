@@ -1,11 +1,17 @@
 import { Suspense, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
+import { ContactShadows } from "@react-three/drei";
+import { EffectComposer, Bloom, Vignette } from "@react-three/postprocessing";
+import * as THREE from "three";
 import type { PerspectiveCamera as PerspectiveCameraImpl } from "three";
 import { RoomScene } from "./RoomScene";
+import { useDayPhase, type DayPhase } from "./useDayPhase";
 
 interface Props {
   /** "high" enables shadows + fairy lights; "low" keeps the frame cheap for weaker GPUs. */
   quality: "high" | "low";
+  /** QA/testing only: forces a specific lighting phase instead of reading the system clock. */
+  phaseOverride?: DayPhase;
 }
 
 function IdleCameraSway() {
@@ -26,29 +32,74 @@ function IdleCameraSway() {
  * furniture that opens an app is a real, registered app id (roomHotspots.ts);
  * everything else is pure decoration and isn't clickable.
  */
-export function CozyRoom({ quality }: Props) {
+export function CozyRoom({ quality, phaseOverride }: Props) {
   const highQuality = quality === "high";
+  const lighting = useDayPhase(phaseOverride);
 
   return (
-    <div className="absolute inset-0 overflow-hidden" style={{ background: "#f3e6d8" }}>
+    <div className="absolute inset-0 overflow-hidden" style={{ background: lighting.background }}>
       <Canvas
-        shadows={highQuality}
+        shadows={highQuality ? { type: THREE.PCFSoftShadowMap } : false}
         dpr={highQuality ? [1, 1.5] : [1, 1]}
         camera={{ position: [1.0, 0.5, 4.7], fov: 55 }}
-        gl={{ antialias: highQuality, powerPreference: "low-power" }}
+        gl={{
+          antialias: highQuality,
+          powerPreference: "low-power",
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: lighting.exposure,
+        }}
       >
         <IdleCameraSway />
-        <ambientLight intensity={0.55} color="#fff1dc" />
-        <pointLight position={[0.3, 1.0, -2]} intensity={1.1} color="#ffb870" distance={8} />
+        {/* Hemisphere fill: warm "sky" from the window side, cool bounce from the floor.
+            Colors/intensity come from the real-clock day/night phase (useDayPhase). */}
+        <hemisphereLight args={[lighting.hemiSky, lighting.hemiGround, lighting.hemiIntensity]} />
+        <ambientLight intensity={lighting.ambientIntensity} color={lighting.ambientColor} />
+        {/* Key light pouring through the round window: warm sun by day/sunset, cool moon by night */}
         <directionalLight
-          position={[2, 3, 2]}
-          intensity={0.5}
-          color="#fff6ea"
+          position={[1.2, 1.4, 1.6]}
+          intensity={lighting.keyIntensity}
+          color={lighting.keyColor}
           castShadow={highQuality}
+          shadow-mapSize={[1024, 1024]}
+          shadow-camera-left={-4}
+          shadow-camera-right={4}
+          shadow-camera-top={4}
+          shadow-camera-bottom={-4}
         />
+        <pointLight
+          position={[0.3, 1.0, -2]}
+          intensity={lighting.windowGlowIntensity}
+          color={lighting.windowGlowColor}
+          distance={8}
+        />
+        <pointLight position={[-3.3, 0.6, -1.0]} intensity={0.35} color="#ffd977" distance={3} />
         <Suspense fallback={null}>
-          <RoomScene highQuality={highQuality} />
+          <RoomScene
+            highQuality={highQuality}
+            windowGlow={{ color: lighting.windowGlassColor, intensity: lighting.windowGlassIntensity }}
+          />
+          {highQuality && (
+            <ContactShadows
+              position={[0, -1.49, 0]}
+              opacity={0.55}
+              scale={10}
+              blur={2.2}
+              far={2}
+              color="#3a2a1c"
+            />
+          )}
         </Suspense>
+        {highQuality && (
+          <EffectComposer multisampling={0}>
+            <Bloom
+              luminanceThreshold={0.55}
+              luminanceSmoothing={0.3}
+              intensity={lighting.bloomIntensity}
+              mipmapBlur
+            />
+            <Vignette eskil={false} offset={0.25} darkness={0.5} />
+          </EffectComposer>
+        )}
       </Canvas>
     </div>
   );

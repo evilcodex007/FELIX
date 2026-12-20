@@ -10,6 +10,7 @@ import {
   Daybed,
   ToyChest,
   Rug,
+  WallArt,
   CREAM,
   WOOD,
 } from "./roomPieces";
@@ -17,10 +18,12 @@ import { RoomHotspot } from "./RoomHotspot";
 
 interface Props {
   highQuality: boolean;
+  /** Tints the round window's glass/light-shaft to match the current day/night phase. */
+  windowGlow: { color: string; intensity: number };
 }
 
 /** The cozy room's full furniture layout, assembled from the primitive pieces. */
-export function RoomScene({ highQuality }: Props) {
+export function RoomScene({ highQuality, windowGlow }: Props) {
   return (
     <group>
       {/* Shell — oversized well past the camera frustum so no steep angle
@@ -65,10 +68,19 @@ export function RoomScene({ highQuality }: Props) {
         <ToyChest position={[-0.6, -1.5, 1.3]} />
       </RoomHotspot>
 
-      <RoundWindow position={[0.3, 0.6, -2.96]} />
+      <RoundWindow
+        position={[0.3, 0.6, -2.96]}
+        glowColor={windowGlow.color}
+        glowIntensity={windowGlow.intensity}
+        shaftOpacity={windowGlow.intensity * 0.15}
+      />
+
+      <WallArt position={[1.5, 1.3, -2.97]} variant={0} />
+      <WallArt position={[-4.2, 1.1, -0.4]} rotation={[0, Math.PI / 2, 0]} variant={1} />
 
       <Plant position={[-1.1, -1.5, -2.3]} />
-      <Plant position={[3.4, -1.5, 1.2]} />
+      <Plant position={[3.4, -1.5, 1.2]} hanging />
+      <Plant position={[-3.3, 0.1, -1.0]} hanging />
 
       {highQuality && (
         <FairyLights

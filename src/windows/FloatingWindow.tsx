@@ -39,7 +39,13 @@ export function FloatingWindow({ win }: Props) {
       dragHandleClassName="felix-window-titlebar"
       disableDragging={win.maximized}
       enableResizing={!win.maximized}
-      style={{ zIndex: win.zIndex }}
+      style={{
+        zIndex: win.zIndex,
+        border: win.focused ? "1px solid var(--felix-accent)" : "1px solid var(--felix-border)",
+        boxShadow: win.focused
+          ? "0 24px 70px -14px rgba(0,0,0,0.6), 0 0 0 1px rgba(212,162,76,0.15), 0 0 32px -8px rgba(212,162,76,0.25)"
+          : undefined,
+      }}
       onDragStop={(_, d) => updateRect(win.instanceId, { ...win.rect, x: d.x, y: d.y })}
       onResizeStop={(_, __, ref, _delta, pos) =>
         updateRect(win.instanceId, {
@@ -53,10 +59,14 @@ export function FloatingWindow({ win }: Props) {
       className="pointer-events-auto rounded-2xl overflow-hidden flex flex-col shadow-window"
       data-felix-surface
     >
+      {/* Frosted title bar: a warm gradient over a blurred room backdrop, so the
+          window reads as a panel of light set into the 3D room rather than an
+          opaque card floating on top of it. */}
       <div
-        className="felix-window-titlebar flex items-center justify-between px-3 py-2.5 cursor-move select-none"
+        className="felix-window-titlebar flex items-center justify-between px-3 py-2.5 cursor-move select-none backdrop-blur-md"
         style={{
-          background: "var(--felix-surface)",
+          background:
+            "linear-gradient(180deg, rgba(212,162,76,0.14) 0%, var(--felix-surface) 70%)",
           borderBottom: "1px solid var(--felix-border)",
           opacity: win.focused ? 1 : 0.85,
         }}
@@ -74,14 +84,14 @@ export function FloatingWindow({ win }: Props) {
         <div className="flex items-center gap-1.5">
           <button
             onClick={() => minimize(win.instanceId)}
-            className="w-6 h-6 rounded-md flex items-center justify-center hover:bg-white/10"
+            className="w-6 h-6 rounded-md flex items-center justify-center transition-colors duration-150 hover:bg-[var(--felix-accent)]/15"
             aria-label="Minimize"
           >
             <Minus size={13} color="var(--felix-text-secondary)" />
           </button>
           <button
             onClick={() => toggleMaximize(win.instanceId)}
-            className="w-6 h-6 rounded-md flex items-center justify-center hover:bg-white/10"
+            className="w-6 h-6 rounded-md flex items-center justify-center transition-colors duration-150 hover:bg-[var(--felix-accent)]/15"
             aria-label={win.maximized ? "Restore" : "Maximize"}
           >
             {win.maximized ? (

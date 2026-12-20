@@ -311,12 +311,125 @@ Music's migration only extends pre-existing unused skeleton tables.
   field exists in the schema but nothing populates it); the library
   shows a generic music-note icon per track instead of real album art.
 
+## Visual Redesign Pass (response to "CRITICAL VISUAL REDESIGN DIRECTIVE")
+
+The user reviewed an actual screenshot on their own Windows machine and
+judged the room/companion/windows well below the intended quality bar,
+pointing at the second reference image (anime study room) as the real
+target. This section is an honest account of what changed in response,
+what the hard ceiling of this environment is, and what still falls
+short of that reference.
+
+**What actually changed (verified: `tsc`, `vite build`, `cargo build`
++ `cargo build --release`, `cargo test` 35/35, `vitest` 24/24, and live
+Xvfb/software-GL screenshots — all clean):**
+
+- **Companion window transparency** (`src-tauri/tauri.conf.json`): added
+  `backgroundColor: [0,0,0,0]` and `noRedirectionBitmap: true` to the
+  `companion` window, per Tauri's own documented Windows-specific
+  transparency requirements (traced through `tauri-utils`' own source).
+  **This cannot be visually verified from this Linux/Xvfb sandbox** —
+  Xvfb has no ARGB/compositor support at all, so every screenshot taken
+  here still shows the companion as an opaque black square regardless
+  of this fix. The fix is sound per Tauri's documented behavior, but it
+  is unverified until someone runs the real Windows build and confirms
+  the square is gone.
+- **Procedural canvas textures** (`src/desktop/room/textures.ts`, new):
+  wood grain, woven fabric, cork, a sunset/moonlit glass gradient, and a
+  concentric-ring rug pattern, all drawn with `<canvas>` 2D and uploaded
+  as `THREE.CanvasTexture`. Zero external assets, zero network calls,
+  zero licensing exposure — the honest code-only answer to "rich
+  material textures," since this agent has no image-generation tool and
+  no network access to any 3D-asset marketplace.
+- **Richer furniture geometry** (`src/desktop/room/roomPieces.tsx`):
+  purple upholstered armchair (curved cushion/backrest/rolled arms,
+  replacing the old flat slab), a desk with a real drawer stack
+  (handles included), a desk lamp, mug, keyboard and loose books as
+  clutter, a fuller bookshelf with trinkets, a round window with
+  sunset/moonlit gradient glass and a soft light shaft, layered plants
+  with optional hanging vines, two new wall-art frames with
+  code-drawn abstract art, and a ring-patterned rug.
+- **Lighting/post-processing** (`src/desktop/room/CozyRoom.tsx`): PCF
+  soft shadows, ACES Filmic tone mapping, a hemisphere + ambient + key
+  light rig, `ContactShadows` for grounded furniture, and bloom +
+  vignette via `@react-three/postprocessing@2.19.1` (pinned to the
+  project's React 18 / `@react-three/fiber` v8 line — the newer 3.x
+  line requires React 19 and was deliberately not used).
+- **A real day/night cycle** (`src/desktop/room/useDayPhase.ts`, new):
+  the room's lighting now reads the system clock (day 07:00–17:00,
+  sunset 17:00–20:00, night otherwise) and re-checks it once a minute —
+  colors, exposure, bloom strength and the window's own glass tint all
+  genuinely change with it; this was a real gap in the first version of
+  this pass (the window's glass texture didn't change with lighting
+  phase, so it looked like a mid-day-bright sunset disc even at
+  "night" — fixed during this same QA pass once spotted). A
+  `?felixRoomPhase=day|sunset|night` query param exists purely so the
+  three phases can be screenshotted on demand; it is never read outside
+  that one QA hook and nothing in normal use sets it.
+- **Shared app-window chrome** (`src/windows/FloatingWindow.tsx`): a
+  frosted, warm-gradient title bar instead of a flat opaque one, a
+  gold-accent border + glow on the focused window, and refined button
+  hover states — the one piece of chrome genuinely shared by every
+  module window (Music, Books, LifeOS, AI chat). The per-module design
+  systems themselves (`src/modules/*/shared/ui.tsx`) were **not**
+  rebuilt in this pass: they already came out of the Phase 4b visual
+  overhaul as a real, consistent, on-brand component kit (buttons,
+  inputs, empty states, cards) using the `--felix-*` tokens — they are
+  not "a generic web dashboard" at the component level. What *is* a
+  real, disclosed gap: those tokens default to the dark burgundy/gold
+  Christmas theme, a different material language than the room's warm
+  cream/wood/purple study palette, so an open app window still doesn't
+  feel materially "cut from the same room" the way the reference image
+  implies. Fully re-theming every module to the room's palette (while
+  preserving the separate seasonal-theme picker) is real, scoped work
+  this pass did not attempt — flagged here rather than silently left
+  out of the report.
+
+**Verified live under Xvfb with software GL** (`LIBGL_ALWAYS_SOFTWARE=1`,
+screenshots sent to the user): room with no app window open, room with
+Music/Books/LifeOS each open, and the room in all three lighting phases
+(day/sunset/night, the last two via the QA-only override). Two real
+defects were found and fixed during this same pass, not just reported:
+the window-glass-ignores-day-phase bug above, and (pre-existing, not
+caused by this pass, left as a known issue because fixing it is a
+separate feature) desktop widgets (clock/habits/tasks/water) still
+render as flat DOM cards that can overlap room furniture depending on
+where the user has placed them — unchanged by this redesign, visible in
+the screenshots, and worth a dedicated pass of its own.
+
+**What this pass explicitly did NOT achieve, stated plainly rather than
+implied as done:**
+
+- **No professionally modeled or professionally sourced 3D assets**,
+  and **no AI-illustrated character artwork.** This agent has no
+  image/3D-asset generation tool, and this container's network
+  allowlist does not include any 3D-asset marketplace or stock-art
+  host. The user chose "Stylized 3D (code-only)" earlier in this build
+  when given this exact tradeoff; this pass is the highest-quality
+  version of that same code-only ceiling, not a break from it. The
+  companion character is still the same procedural SVG placeholder it
+  has always been (`CompanionPlaceholderArt.tsx`) — every animation
+  clip's `asset` is still `null`. If real illustrated character art or
+  licensed 3D models are wanted, that requires either supplying asset
+  files directly, connecting an asset marketplace/image-generation
+  service this environment can reach, or commissioning real artwork —
+  none of which this agent can do unprompted.
+- **Felix still doesn't "live inside" the room** (sit at the desk,
+  react physically to app windows opening) — that is Milestone D,
+  explicitly not started in this pass, which was scoped to visual
+  quality of the room/windows, not character/room integration logic.
+- **No per-module re-theming** to the room's warm palette, as noted
+  above.
+- The companion-transparency fix is applied but **not visually
+  confirmed on real Windows** — only confirmed to compile and to match
+  Tauri's documented config contract.
+
 ## Exact next actions
 
 1. Commit this branch's changes (dock-hover removal + the cozy room +
-   Music Universe + this status file) and push (same open PR #8 — do
-   not merge).
-2. Continue into Milestone D (room/companion integration) and then
-   E, G–J per the spec's milestone order, continuing without
-   per-milestone approval gates, but still stopping before any further
-   merge to `main` and before any other destructive action.
+   Music Universe + this visual redesign pass + this status file) and
+   push (same open PR #8 — do not merge).
+2. If the user wants Milestone D (Felix living in the room) next,
+   continue there. If they want the per-module re-theming or the
+   desktop-widget/room-overlap issue addressed first, that's a shorter,
+   well-scoped follow-up flagged above.
