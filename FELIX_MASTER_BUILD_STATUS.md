@@ -818,3 +818,50 @@ from the interaction panel in Milestone D for pointing at nothing real.
 or expression via chat — nothing asked for that, and the manual picker
 in the interaction panel is a complete, real implementation of what was
 requested on its own.
+
+## Outfit accents during dancing/celebrating — follow-up fix (2026-12-20)
+
+User instruction: **"Try the dancing/celebrating outfit accents in the
+room too"** — a follow-up check on the outfit/expression system above.
+
+**A real bug found by actually looking, not just by code review:** the
+outfit's chest accent (snowflake/diya/bat/flower) was drawn *before*
+`<ArmsAndAccessories>` in `CompanionPlaceholderArt.tsx`, so in any pose
+whose arms cross or rise over the chest — `dancing`, `celebrating`,
+`waving`, `excited` — the arm shapes painted over the accent and hid it
+completely. It only ever showed in poses with arms down at the sides.
+
+**How this was actually caught:** triggering `dancing`/`celebrating`
+live through the real app requires a precisely-timed screenshot inside
+a 1.6s one-shot reaction window (the same timing difficulty already
+documented in "Felix window reactions" above), and several attempts to
+catch it that way were too unreliable to trust. Instead of giving up on
+a careful look, a temporary, uncommitted preview harness
+(`dev-preview.html` + `src/dev-preview.tsx`, deleted immediately after)
+rendered every outfit × `{idle, dancing, celebrating}` combination at
+once via the Vite dev server, screenshotted with the sandbox's
+pre-installed Playwright Chromium. That grid made the bug immediately
+obvious: every outfit's accent vanished in the two raised-arm columns.
+
+**Fix:** moved the accent's JSX to render *after*
+`<ArmsAndAccessories>` instead of before, so it's always the topmost
+layer on the torso and is never covered by an arm, in any pose.
+
+**Verification performed:**
+- `npx tsc --noEmit`: clean.
+- `npx vite build`: clean.
+- `npx vitest run`: 35/35 passing (unaffected — this is a pure rendering
+  order fix, no logic/state change).
+- Re-ran the same preview-grid screenshot after the fix: zoomed crops
+  confirm the diya (diwali-kurta), bat (halloween-cloak) and flower
+  (spring-cardigan) accents are now clearly visible in `idle`,
+  `dancing`, and `celebrating` alike, for every outfit that has one.
+- The preview harness files were deleted right after use — they were
+  never committed and aren't part of the shipped app.
+
+**Not attempted:** no live in-app Xvfb screenshot of the exact
+`dancing`/`celebrating` moment — the component-level grid above tests
+the identical shipped component (`CompanionPlaceholderArt`) across every
+outfit/state combination at once, which is more thorough than racing
+one 1.6s reaction window for a lucky single frame, and is the reason
+this bug was found in the first place.

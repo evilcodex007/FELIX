@@ -145,10 +145,12 @@ export function CompanionPlaceholderArt({ state, outfit, expression = "calm", si
         <circle cx="111" cy="178" r="2.6" fill={hoodieTrim} />
         {/* hood trim + collar */}
         <path d="M58 150 Q100 170 142 150 Q100 180 58 150 Z" fill={hoodieTrim} opacity="0.9" />
-        {/* outfit-specific chest accent */}
-        {outfitStyle.accent && <OutfitAccent kind={outfitStyle.accent} trim={hoodieTrim} />}
 
         <ArmsAndAccessories state={state} hoodieBase={hoodieBase} hoodieDeep={hoodieDeep} />
+
+        {/* outfit-specific chest accent — drawn after the arms so a raised
+            or crossed pose (dancing, waving, celebrating, ...) never hides it */}
+        {outfitStyle.accent && <OutfitAccent kind={outfitStyle.accent} trim={hoodieTrim} />}
       </g>
 
       {/* ---- neck ---- */}
