@@ -12,6 +12,7 @@ pub mod lifeos_skincare;
 pub mod lifeos_study;
 pub mod lifeos_tasks;
 pub mod lifeos_wellness;
+pub mod music;
 pub mod settings;
 pub mod system;
 pub mod widgets;

@@ -6,6 +6,7 @@ mod book_types;
 mod commands;
 mod db;
 mod lifeos_types;
+mod music_types;
 mod recurrence;
 mod reminder_scheduler;
 mod state;
@@ -243,6 +244,15 @@ fn main() {
             commands::books::get_reading_stats,
             commands::books::search_book_metadata,
             commands::books::add_discovered_book,
+            commands::music::list_tracks,
+            commands::music::delete_track,
+            commands::music::set_track_favorite,
+            commands::music::record_track_played,
+            commands::music::import_tracks,
+            commands::music::list_playlists,
+            commands::music::save_playlist,
+            commands::music::delete_playlist,
+            commands::music::set_playlist_tracks,
         ])
         .run(tauri::generate_context!())
         .expect("error while running the FELIX application");

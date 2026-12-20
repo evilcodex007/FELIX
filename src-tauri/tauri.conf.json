@@ -44,7 +44,11 @@
     ],
     "security": {
       "csp": null,
-      "capabilities": ["main-capability", "companion-capability"]
+      "capabilities": ["main-capability", "companion-capability"],
+      "assetProtocol": {
+        "enable": true,
+        "scope": ["$APPDATA/books/**", "$APPDATA/music/**"]
+      }
     },
     "trayIcon": {
       "iconPath": "icons/tray-icon.png",

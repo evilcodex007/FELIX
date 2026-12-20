@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { BookOpen } from "lucide-react";
+import { convertFileSrc } from "@tauri-apps/api/core";
 import type { BookRecord } from "@/services/books";
 
 export {
@@ -116,7 +117,7 @@ export function BookCover({ book, size = "md" }: { book: BookRecord; size?: "sm"
   return (
     <div className="book-cover" style={size === "sm" ? { width: 72 } : size === "lg" ? { width: 180 } : undefined}>
       {cover ? (
-        <img src={`asset://localhost/${cover}`} alt={book.title} />
+        <img src={convertFileSrc(cover)} alt={book.title} />
       ) : (
         <div className="book-cover-placeholder">
           <BookOpen size={size === "lg" ? 28 : 18} strokeWidth={1.4} style={{ color: "var(--felix-accent)", opacity: 0.8 }} />
