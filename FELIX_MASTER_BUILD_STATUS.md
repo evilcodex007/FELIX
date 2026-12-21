@@ -1004,3 +1004,63 @@ keep deserializing): `roomAtmosphereMode`, `manualRoomTimePhase`,
 - PR #8 (`master-build-audit-and-dock-hover-removal`) remains open and
   unmerged, per standing instruction — reconfirmed via `gh api` after this
   phase's push.
+
+## Frontend redesign, phase 2 — room-matched window chrome (2026-12-21)
+
+After the photo-room phase above shipped, opening the Music module over the
+Sunset Music Room exposed a real style mismatch: the module's window chrome
+(title bar, sidebar, panel) used the dark cool-toned "Cozy Study" seasonal
+theme palette, which visually clashed with the warm amber/orange sunset
+room photo behind it. Asked how to resolve this, the user chose "Tie theme
+to room" — each room gets its own matching window palette that overrides
+the seasonal theme's colors (not its font or ambient effects) whenever
+that room is active.
+
+### What shipped
+
+- `RoomPalette` interface added to `roomBackgrounds.ts`: a `palette`
+  (same shape as `ThemePalette`), `dockStyle`, and `widgetStyle`, carried
+  as a new required `roomPalette` field on `RoomDefinition`.
+- Forest Sanctuary got a warm wood/brown palette (background `#2b2118`,
+  accent `#e0a85c`); Sunset Music Room got a warm amber/maroon palette
+  (background `#2e1c22`, accent `#f4a25e`).
+- `applyRoomPaletteToDocument(room)` writes the same `--felix-*` CSS
+  custom properties the seasonal theme engine uses (`applyThemeToDocument`
+  in `src/themes/index.ts`), sourced from the room's palette instead —
+  deliberately omitting `--felix-font-display`, since rooms don't carry a
+  font choice.
+- Wired into `src/stores/settingsStore.ts`: called once in `hydrate()`
+  using the persisted `activeRoom`, and re-applied in `update()` whenever
+  either `activeRoom` or `activeTheme` changes in the same patch — the
+  room's colors must be re-applied after a theme switch too, since
+  `setTheme` rewrites the exact same CSS variables and would otherwise
+  silently wipe the active room's override back to the theme's own colors.
+
+### Verification performed
+
+- `npx tsc --noEmit`: clean.
+- `npx vitest run`: 35/35 passing, untouched by this change.
+- `npx vite build`: clean production build.
+- `cargo build` (src-tauri): clean, only the same pre-existing unrelated
+  warnings as before.
+- Live Playwright verification against the Vite dev server: switched to
+  Sunset Music Room, opened the Music module, read the live computed
+  `--felix-bg`/`--felix-surface`/`--felix-accent` values from the DOM
+  (`#2e1c22` / `#432a2c` / `#f4a25e` — the Sunset Music Room's own
+  values, not Cozy Study's) and screenshotted it: the Music window now
+  reads as warm amber, matching the room photo. Repeated for Forest
+  Sanctuary (`#2b2118` / `#3a2c1e` / `#e0a85c`) with the same module:
+  the window now reads as warm wood-brown instead of the old cool purple
+  in both cases.
+
+### Known limitations / not attempted
+
+- Only Forest Sanctuary and Sunset Music Room have a `roomPalette`
+  defined (the only two rooms that exist). Adding a new room requires
+  defining one.
+- The seasonal `ThemeId` system (Christmas, Halloween, etc.) still exists
+  and still drives font/ambient-effect choices; this phase only makes the
+  *room* win for color while it's active. Switching themes with no room
+  override (if one is ever added) still falls back to the theme's own
+  colors as before.
+- PR #8 remains open and unmerged, per standing instruction.
