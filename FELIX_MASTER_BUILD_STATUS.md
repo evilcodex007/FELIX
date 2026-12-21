@@ -1052,6 +1052,12 @@ that room is active.
   Sanctuary (`#2b2118` / `#3a2c1e` / `#e0a85c`) with the same module:
   the window now reads as warm wood-brown instead of the old cool purple
   in both cases.
+- Confirmed (no code change needed) that the Books and LifeOS module
+  windows also pick up the room palette correctly: both already read the
+  same shared `--felix-*` CSS custom properties as Music, which
+  `applyRoomPaletteToDocument` writes globally on `document.documentElement`.
+  Live-screenshotted both over Sunset Music Room (warm amber) and Forest
+  Sanctuary (warm wood-brown) to verify.
 
 ### Known limitations / not attempted
 
