@@ -1261,3 +1261,71 @@ Settings → Room: "Ambient effects (lamp/candle glow, floating dust motes)".
 **Next from the audit's prioritized list:** wiring LifeOS's Pomodoro timer
 start/stop to a "focused" Felix reaction, then the remaining per-module work
 in the order the audit lays out.
+
+## Felix focus-session reaction (2026-12-21)
+
+**What was built:** The audit's priority list item 4 asked to wire LifeOS's
+existing Pomodoro timer to a Felix companion reaction. `CompanionAnimationState`
+has no literal `"focused"` member (it's a closed union), and the reaction
+system is inherently one-shot — both `CompanionApp.tsx` and `RoomFelix2D.tsx`
+auto-revert any emitted reaction back to `idle` after a hardcoded 1600ms —
+so rather than invent a new state (which would also need new companion art
+in `CompanionPlaceholderArt.tsx`), this reuses the existing `"studying"`
+state, which is already visually distinct (book + pencil accessory) and
+already used for `APP_OPEN_REACTIONS.study`.
+
+In `src/modules/lifeos/sections/StudySection.tsx`'s `PomodoroTimer`:
+- A `useEffect` re-emits `emitCompanionReaction("studying")` every 1400ms
+  for as long as `running && phase === "focus"` — shorter than the 1600ms
+  auto-revert window, so the reaction stays "on" continuously while a focus
+  session is actually counting down, and simply stops re-emitting (letting
+  the existing auto-revert take over) the moment the session is paused,
+  reset, or finishes.
+- `handlePhaseComplete()` now also fires a one-shot
+  `emitCompanionReaction("celebrating")` right when a focus phase completes
+  (before advancing to the break phase).
+- Deliberately **no** explicit "emit idle on stop" was added: that would
+  race with the "celebrating" one-shot above, since both `running` and
+  `phase` change together in the same completion call, which would
+  re-trigger the running/phase effect's cleanup at nearly the same instant.
+  Relying solely on the pre-existing 1.6s auto-revert avoids that race
+  entirely — at most one reaction is ever actively emitted per "stop" case.
+
+**Verification:**
+- `npx tsc --noEmit`, `npx vitest run` (35/35), `npx vite build`, and
+  `cargo build` (src-tauri) all pass clean.
+- **Sandbox limitation discovered and worked around**: the entire companion
+  emit/listen bridge (`@tauri-apps/api/event`'s `emit`/`listen`) does not
+  function at all in this plain-`vite`-in-browser sandbox, for any reaction
+  (not just this new one) — `listen()` calls `transformCallback()` which
+  needs `window.__TAURI_INTERNALS__`, which doesn't exist here, so the
+  listener in `CompanionApp.tsx`/`RoomFelix2D.tsx` never actually registers.
+  This was true before this change too; it just hadn't been traced to its
+  root cause until now. Confirmed by reading `@tauri-apps/api/core.js` and
+  `event.js` directly.
+- To get genuine live verification despite that, this session used Tauri's
+  own officially-shipped test utility, `mockIPC`/`shouldMockEvents` from
+  `@tauri-apps/api/mocks.js` (not a fake of this project's own logic — it's
+  Tauri's own test harness), injected via Playwright's `page.addInitScript`,
+  configured so only `plugin:event|*` commands are handled for real and
+  every other `invoke()` call still rejects exactly as it did before (so
+  settings/window/widget hydration still falls back to defaults exactly as
+  it always has in this sandbox — nothing about that behavior changed).
+- With the mock active: clicked the Pomodoro Play button (timer counted
+  down live, 25:00 → 24:58), waited 800ms, screenshotted Felix, clicked
+  Pause, waited 2200ms (past the 1.6s auto-revert window), screenshotted
+  again. Cropped tightly to Felix's sprite in all three shots (before /
+  during / after-pause): the "during" screenshot visibly shows the gray
+  book accessory on Felix's torso that both the "before" and "after-pause"
+  screenshots lack — confirming the `"studying"` reaction fires while the
+  focus session runs and correctly reverts to idle once it's paused. Zero
+  page errors were logged during this run.
+- **Real end-to-end verification still outstanding**: this sandbox can only
+  exercise the bridge via Tauri's test mock, not the real IPC transport. A
+  genuine compiled Tauri build (real desktop app, not this sandbox) would
+  exercise the actual `emit`/`listen` bridge directly with no mock needed,
+  and should be checked there too before fully trusting this in production.
+
+**Next from the audit's prioritized list:** remaining room hotspots
+(Calendar/wardrobe), then new modules in priority order (Learning Hub →
+Creative Studio → Games → STAY SPACE → Instruments), then backup/restore.

@@ -162,10 +162,12 @@ not `BACKEND ONLY`, because nothing actually reads or writes through it.
   - Book marked completed → `celebrating` (`src/stores/booksStore.ts`).
   - AI streaming/thinking/idle → `talking`/`thinking`/`idle`
     (`src/stores/aiStore.ts`).
-  - **Missing**: no distinct "focused" reaction tied specifically to
-    starting a Pomodoro/focus session (StudySection has a timer, but it
-    isn't wired to `emitCompanionReaction`), no reading-goal-completion-
-    specific celebration distinct from the general book-completed one.
+  - Pomodoro focus session → `studying` (re-emitted every 1.4s while a
+    focus phase runs, past the 1.6s auto-revert window) → `celebrating`
+    one-shot on phase completion (`src/modules/lifeos/sections/
+    StudySection.tsx`, done 2026-12-21).
+  - **Missing**: no reading-goal-completion-specific celebration distinct
+    from the general book-completed one.
 - §4.5 (no dock-hover, no dock attachment): **confirmed removed** — this
   was an explicit prior-session fix (`git log`: "Audit repo + remove Felix
   dock-hover reaction (Master Build Milestone A)"), and Felix today exists
@@ -463,14 +465,18 @@ this audit:
    composition allows. Add STAY SPACE to
    `DOCK_APP_ORDER` once that module exists (currently entirely missing
    from the dock).
-2. **Music widget**: build it — the brief explicitly calls for a
+2. ~~**Music widget**: build it — the brief explicitly calls for a
    persistent home/room mini-player reflecting the real `musicStore`
-   playback state. This is the single clearest "named but missing"
-   feature in the whole audit.
+   playback state.~~ **done (2026-12-21)** — see §4, `src/widgets/MusicWidget.tsx`.
 3. ~~**Ambient effects**: fireplace flicker / lamp glow / floating-particle
    layers~~ **done (2026-12-21)** — see §3.
-4. **Felix focus-session reaction**: wire LifeOS's existing Pomodoro timer
-   start/stop to `emitCompanionReaction("focused"/...)`.
+4. ~~**Felix focus-session reaction**: wire LifeOS's existing Pomodoro timer
+   start/stop to `emitCompanionReaction("focused"/...)`.~~ **done
+   (2026-12-21)** — see §4. Reuses the existing `"studying"` state
+   (re-emitted on a 1.4s interval while a focus phase is running, since the
+   reaction system auto-reverts to idle after 1.6s) plus a one-shot
+   `"celebrating"` when a focus phase completes.
+   (`src/modules/lifeos/sections/StudySection.tsx`).
 5. **New modules, in the order they'd unblock the most integration work**:
    Learning Hub (connects to existing LifeOS study data), then Creative
    Studio, then Games, then STAY SPACE, then Instruments — all currently
