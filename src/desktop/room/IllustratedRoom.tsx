@@ -3,6 +3,7 @@ import { useRoomEnvironment } from "./useRoomEnvironment";
 import { ROOM_REGISTRY, resolveBackground } from "./roomBackgrounds";
 import { RoomHotspot2D } from "./RoomHotspot2D";
 import { RoomFelix2D } from "./RoomFelix2D";
+import { RoomAmbientEffects } from "./RoomAmbientEffects";
 import type { ROOM_HOTSPOTS } from "./roomHotspots";
 import type { WeatherCondition } from "@/types";
 
@@ -23,6 +24,7 @@ interface Props {
 export function IllustratedRoom({ showFelix }: Props) {
   const { palette, condition } = useRoomEnvironment();
   const activeRoom = useSettingsStore((s) => s.settings.activeRoom);
+  const ambientEffectsEnabled = useSettingsStore((s) => s.settings.roomAmbientEffectsEnabled);
   const room = ROOM_REGISTRY[activeRoom];
   const { image, isExactWeather, isExactPhase } = resolveBackground(room, palette.phase, condition);
 
@@ -55,6 +57,13 @@ export function IllustratedRoom({ showFelix }: Props) {
       )}
 
       <WeatherOverlay condition={condition} coveredByPhoto={isExactWeather} />
+
+      {ambientEffectsEnabled && (
+        <RoomAmbientEffects
+          glows={image === room.images.night ? room.ambientGlows.night ?? room.ambientGlows.day : room.ambientGlows.day}
+          phase={palette.phase}
+        />
+      )}
 
       {/* Soft vignette for depth, always on regardless of which photo is live. */}
       <div

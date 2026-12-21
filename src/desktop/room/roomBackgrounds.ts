@@ -38,6 +38,22 @@ export interface RoomDefinition {
   felixPosition: { left: string; top: string };
   hotspots: Partial<Record<keyof typeof import("./roomHotspots").ROOM_HOTSPOTS, { left: string; top: string; width: string; height: string }>>;
   roomPalette: RoomPalette;
+  /** Percent-based boxes over the room photo's own real light fixtures (a
+   * lantern, a candle, a lamp) that RoomAmbientEffects lays a soft
+   * flickering glow on top of — only shown when the room is actually dim
+   * (see RoomAmbientEffects' DIM_PHASES). Keyed by which actual photo is on
+   * screen (see resolveBackground) because the day and night photos show
+   * different fixtures in different places; `night` falls back to `day`'s
+   * positions where a room has no distinct night photo. */
+  ambientGlows: { day: AmbientGlow[]; night?: AmbientGlow[] };
+}
+
+export interface AmbientGlow {
+  left: string;
+  top: string;
+  width: string;
+  height: string;
+  color: string;
 }
 
 export const ROOM_REGISTRY: Record<RoomId, RoomDefinition> = {
@@ -49,6 +65,21 @@ export const ROOM_REGISTRY: Record<RoomId, RoomDefinition> = {
     hotspots: {
       bookshelf: { left: "72%", top: "18%", width: "22%", height: "55%" },
       daybed: { left: "2%", top: "55%", width: "26%", height: "35%" },
+    },
+    ambientGlows: {
+      day: [
+        // The two hanging pendant lamps inside the round window alcove.
+        { left: "4%", top: "28%", width: "20%", height: "18%", color: "#ffcf80" },
+        // The lit candle on the center table.
+        { left: "52%", top: "80%", width: "7%", height: "9%", color: "#ffb860" },
+      ],
+      night: [
+        // The lit lantern on the left wall.
+        { left: "22%", top: "40%", width: "12%", height: "16%", color: "#ffb860" },
+        // The real fire pit on the center table (already lit in the photo
+        // itself — this only adds a touch more flicker on top of it).
+        { left: "40%", top: "64%", width: "16%", height: "14%", color: "#ff9a4a" },
+      ],
     },
     roomPalette: {
       palette: {
@@ -79,6 +110,12 @@ export const ROOM_REGISTRY: Record<RoomId, RoomDefinition> = {
     hotspots: {
       desk: { left: "38%", top: "45%", width: "30%", height: "40%" },
       turntable: { left: "2%", top: "68%", width: "32%", height: "20%" },
+    },
+    ambientGlows: {
+      day: [
+        // The lit desk lamp beside the record shelf.
+        { left: "0%", top: "40%", width: "15%", height: "25%", color: "#ffcf80" },
+      ],
     },
     roomPalette: {
       palette: {

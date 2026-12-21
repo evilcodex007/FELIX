@@ -241,6 +241,10 @@ export interface AppSettings {
   weatherLocation: WeatherLocation | null;
   weatherEnabled: boolean;
   activeRoom: RoomId;
+  /** Candle/lantern/lamp flicker glow + floating dust-mote particles over
+   * the illustrated room. Purely decorative, so it's the one atmosphere
+   * setting with an explicit off switch — see RoomAmbientEffects. */
+  roomAmbientEffectsEnabled: boolean;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -265,4 +269,5 @@ export const DEFAULT_SETTINGS: AppSettings = {
   weatherLocation: null,
   weatherEnabled: true,
   activeRoom: "forest",
+  roomAmbientEffectsEnabled: true,
 };

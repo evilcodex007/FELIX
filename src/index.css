@@ -228,3 +228,20 @@ body {
     opacity: 0.3;
   }
 }
+
+@keyframes felix-dust-float {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate(var(--felix-dust-drift-x, 12px), -70px);
+    opacity: 0;
+  }
+}

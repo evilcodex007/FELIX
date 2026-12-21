@@ -45,10 +45,16 @@ pub struct AppSettings {
     pub weather_enabled: bool,
     #[serde(default = "default_active_room")]
     pub active_room: String,
+    #[serde(default = "default_room_ambient_effects_enabled")]
+    pub room_ambient_effects_enabled: bool,
 }
 
 fn default_active_room() -> String {
     "forest".into()
+}
+
+fn default_room_ambient_effects_enabled() -> bool {
+    true
 }
 
 /// Mirrors `src/types/index.ts`'s `WeatherLocation`.
@@ -116,6 +122,7 @@ impl Default for AppSettings {
             weather_location: None,
             weather_enabled: default_weather_enabled(),
             active_room: default_active_room(),
+            room_ambient_effects_enabled: default_room_ambient_effects_enabled(),
         }
     }
 }

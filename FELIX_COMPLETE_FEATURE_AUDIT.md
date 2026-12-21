@@ -95,8 +95,8 @@ not `BACKEND ONLY`, because nothing actually reads or writes through it.
 
 ## 3. Environmental responsiveness (Brief §3)
 
-**Status: IMPLEMENTED BUT NEEDS TESTING (time+weather engine), PARTIALLY
-IMPLEMENTED (effects)**
+**Status: IMPLEMENTED BUT NEEDS TESTING (time+weather engine), IMPLEMENTED
+(ambient effects + disable toggle, 2026-12-21)**
 
 - Real system time → `RoomTimePhase` (`src/desktop/room/roomEnvironment.ts:
   phaseForHour`) drives 6 phases (early-morning/late-morning/afternoon/
@@ -121,13 +121,19 @@ IMPLEMENTED (effects)**
   check) — so a real rainy photo isn't double-rained-on. Verified live via
   Playwright screenshots in earlier sessions (`?felixRoomPhase=`/
   `?felixRoomWeather=` URL overrides).
-- Fireplace animation / warm lamp glow / floating particles: **not built**
-  as separate animated layers — the warmth comes from the photo itself and
-  the color-grade scrim, not from an animated fire/lamp/particle system.
-  This is a real gap against §3.1's specific list.
-- "Allow users to disable animations": **not implemented** — there is no
-  settings toggle to turn off the rain/snow CSS animation independent of
-  disabling weather entirely.
+- **Update (2026-12-21): built.** `src/desktop/room/RoomAmbientEffects.tsx`
+  now lays a soft flickering glow over each room's own real light fixtures
+  (lantern/candle in Forest Sanctuary, fire pit in its night photo, desk
+  lamp in Sunset Music Room) when the room is dim, plus ~16 slow-drifting
+  dust-mote particles. Live Xvfb-verified against both rooms and multiple
+  time phases — see `FELIX_MASTER_BUILD_STATUS.md`.
+- **Update (2026-12-21): built.** "Allow users to disable animations" — a
+  real Settings → Room toggle (`roomAmbientEffectsEnabled`, persisted to
+  SQLite) turns the glow and dust motes off entirely; live-verified that
+  toggling it off removes both from the DOM rather than just lowering
+  opacity. (This toggle covers the fireplace/lamp/particle layer
+  specifically, not the rain/snow weather overlay — those remain always-on
+  whenever weather is enabled, same as before.)
 
 ## 4. Felix character (Brief §4)
 
@@ -461,9 +467,8 @@ this audit:
    persistent home/room mini-player reflecting the real `musicStore`
    playback state. This is the single clearest "named but missing"
    feature in the whole audit.
-3. **Ambient effects**: fireplace flicker / lamp glow / floating-particle
-   layers are named explicitly in §3.1 and don't exist; a per-effect
-   animation-disable toggle is also missing.
+3. ~~**Ambient effects**: fireplace flicker / lamp glow / floating-particle
+   layers~~ **done (2026-12-21)** — see §3.
 4. **Felix focus-session reaction**: wire LifeOS's existing Pomodoro timer
    start/stop to `emitCompanionReaction("focused"/...)`.
 5. **New modules, in the order they'd unblock the most integration work**:

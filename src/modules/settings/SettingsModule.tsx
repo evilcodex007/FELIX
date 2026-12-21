@@ -143,6 +143,11 @@ export function SettingsModule() {
             );
           })}
         </div>
+        <Toggle
+          checked={settings.roomAmbientEffectsEnabled}
+          onChange={(v) => update({ roomAmbientEffectsEnabled: v })}
+          label="Ambient effects (lamp/candle glow, floating dust motes)"
+        />
       </Section>
 
       <Section title="Desktop">

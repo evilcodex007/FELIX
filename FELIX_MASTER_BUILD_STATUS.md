@@ -1208,3 +1208,56 @@ of the existing `desk` hotspot's box (no overlap).
 **Next from the audit's prioritized list:** ambient effects (fireplace
 flicker/lamp glow/floating particles + a disable toggle), then the rest of
 the per-module work in the order the audit lays out.
+
+## Room ambient effects + disable toggle (2026-12-21)
+
+**What was built:** The audit had flagged that the illustrated room, while
+driven by real time/weather, had no ambient life of its own — no fireplace
+flicker, no lamp glow, no floating particles, and no way to turn any of it
+off. Added `src/desktop/room/RoomAmbientEffects.tsx`, rendered inside
+`IllustratedRoom.tsx` (between the weather overlay and the vignette, below
+the hotspots so they stay clickable), with two effects:
+
+- **Fixture flicker glow**: a soft, slowly pulsing radial-gradient glow
+  (reusing the existing `animate-flicker-glow` Tailwind animation) laid over
+  each room's own real light fixtures — the hanging lantern + lit candle in
+  Forest Sanctuary's day photo, the lantern + fire pit in its night photo,
+  and the desk lamp in Sunset Music Room — only shown when the room is
+  actually dim (`sunset`/`dusk`/`night`/`early-morning`; daylight phases get
+  no glow, since the photo already reads as bright). `RoomDefinition.
+  ambientGlows` is now keyed by which actual photo is on screen (`day` vs
+  `night`) since the day and night photos show different fixtures in
+  different places — picking one set blindly would have put the glow in the
+  wrong spot on whichever photo wasn't used to position it.
+- **Floating dust motes**: ~16 small warm specks drifting slowly upward
+  (new `felix-dust-float` keyframe in `index.css`), always present
+  regardless of time of day (subtle, not gated on phase) when the toggle is
+  on.
+
+**Disable toggle**: added `roomAmbientEffectsEnabled` (default `true`) to
+`AppSettings`/`DEFAULT_SETTINGS` and its Rust mirror
+(`src-tauri/src/types.rs`, with a `#[serde(default = ...)]` so existing
+persisted settings rows keep deserializing), and a real toggle in
+Settings → Room: "Ambient effects (lamp/candle glow, floating dust motes)".
+
+**Verification:**
+- `npx tsc --noEmit`, `npx vitest run` (35/35), `npx vite build`, and
+  `cargo build` (src-tauri) all pass clean.
+- Live Xvfb/Playwright run across both rooms and multiple phases (using the
+  existing `?felixRoomPhase=` QA override):
+  - Forest Sanctuary, night phase: fire pit + lantern glow confirmed
+    positioned correctly over the night photo's own light sources.
+  - Forest Sanctuary, afternoon (bright) phase: no glow shown (correct —
+    DIM_PHASES excludes daylight), dust motes still visible.
+  - Sunset Music Room, night phase: desk lamp glow + dust motes clearly
+    visible drifting across the scene.
+  - Same room/phase with the new Settings toggle switched off: both the
+    glow and the dust motes disappear entirely, confirming the toggle
+    actually gates rendering rather than just lowering opacity.
+- The only console errors seen are the same pre-existing sandbox limitation
+  noted throughout this project (no real Tauri `invoke` bridge when running
+  via plain `vite` in a browser) — not a regression from this change.
+
+**Next from the audit's prioritized list:** wiring LifeOS's Pomodoro timer
+start/stop to a "focused" Felix reaction, then the remaining per-module work
+in the order the audit lays out.
