@@ -13,6 +13,7 @@ import { MonthlyCalendarWidget } from "./MonthlyCalendarWidget";
 import { WeeklyGoalsWidget } from "./WeeklyGoalsWidget";
 import { ContinueReadingWidget } from "./ContinueReadingWidget";
 import { WeatherWidget } from "./WeatherWidget";
+import { MusicWidget } from "./MusicWidget";
 
 export interface WidgetDefinition {
   type: WidgetType;
@@ -114,6 +115,13 @@ export const WIDGET_REGISTRY: Record<WidgetType, WidgetDefinition> = {
     component: WeatherWidget,
     defaultSize: { width: 192, height: 112 },
   },
+  music: {
+    type: "music",
+    title: "Music",
+    icon: "Music",
+    component: MusicWidget,
+    defaultSize: { width: 224, height: 170 },
+  },
 };
 
 export const WIDGET_GALLERY_ORDER: WidgetType[] = [
@@ -130,4 +138,5 @@ export const WIDGET_GALLERY_ORDER: WidgetType[] = [
   "monthly-calendar",
   "weekly-goals",
   "continue-reading",
+  "music",
 ];

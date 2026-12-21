@@ -205,12 +205,17 @@ store**, not static mock data:
 - Continue Reading: imports `useBooksStore`, reads real book/progress rows.
 - Weather: imports the real `useRoomEnvironment` hook + settings store.
 
-**Gap**: **there is no Music widget.** `widgetTypes.ts`/`widgetRegistry.ts`
-have no `"music"` entry at all. The brief's §6.3 and §11 ("the bottom
-music player should reflect the actual Music module playback state") are
-**not implemented** — there is no persistent mini-player on the desktop;
-playback state only exists inside the Music module window itself
-(`MusicPlayerBar.tsx`).
+**Update (2026-12-21): built.** `MusicWidget.tsx` now exists and is
+registered as widget type `"music"` in `widgetTypes.ts`/`widgetRegistry.ts`.
+The brief's §6.3 and §11 requirement is now met: playback state is global
+(moved into `src/desktop/GlobalMusicAudio.tsx`, mounted at the desktop
+root, so playback survives closing the Music module window instead of
+living only inside `MusicPlayerBar.tsx`), and the widget reflects real
+current track/artwork/artist/progress with working play-pause/prev/next.
+See `FELIX_MASTER_BUILD_STATUS.md`'s "Music desktop widget + global audio
+engine" entry for full detail, including the honest caveat that real
+end-to-end playback persistence could not be live-tested in this sandbox
+(no real Tauri runtime / no real audio file), only verified structurally.
 
 Widget customization (`src/widgets/widgetStore.ts`): add/remove/reposition
 /resize all work and persist to SQLite (`loadWidgets`/`saveWidgetRow`/
@@ -397,7 +402,7 @@ doesn't exist.
 |---|---|
 | LIFEOS + Home | **Implemented** — Home's task widget and LifeOS share `useLifeOsStore`; completing from the widget updates the same store/table LifeOS reads. |
 | Books + Home | **Implemented** — Continue Reading widget reads live `useBooksStore` progress. |
-| Music + Home | **Not implemented** — no Music widget exists at all (see §6). |
+| Music + Home | **Implemented (2026-12-21)** — `MusicWidget.tsx` added, backed by a global audio engine so playback survives closing the Music window (see §6). |
 | Felix AI + LIFEOS | **Implemented** — AI tools read/write real LifeOS tables. |
 | Felix AI + Books | **Implemented** — AI tools read real Books tables (progress/recommend/status). |
 | STAY SPACE + Calendar | **Not implemented** — STAY SPACE doesn't exist. |

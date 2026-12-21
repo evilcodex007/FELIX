@@ -12,6 +12,19 @@ function replaceById<T extends { id: string }>(list: T[], item: T): T[] {
 
 type RepeatMode = "off" | "all" | "one";
 
+/**
+ * The single real `<audio>` element used for playback, owned by
+ * `GlobalMusicAudio` (mounted once at the desktop root — see Desktop.tsx)
+ * so playback survives closing the Music module window. Held outside
+ * Zustand state (a DOM node isn't meaningful app state to serialize or
+ * diff) but reachable from anywhere that needs to act on it imperatively,
+ * such as `seekTo` below.
+ */
+let audioEl: HTMLAudioElement | null = null;
+export function bindMusicAudioElement(el: HTMLAudioElement | null) {
+  audioEl = el;
+}
+
 interface MusicState {
   loaded: boolean;
   tracks: TrackRecord[];
@@ -24,6 +37,11 @@ interface MusicState {
   shuffle: boolean;
   repeat: RepeatMode;
   volume: number;
+  /** Live playback position, kept in sync by GlobalMusicAudio's onTimeUpdate
+   * so any UI (the Music module's player bar, the desktop widget) reflects
+   * the one real audio element rather than guessing. */
+  currentTime: number;
+  duration: number;
 
   hydrate: () => Promise<void>;
   importFiles: (paths: string[]) => Promise<ImportTrackResult[]>;
@@ -46,6 +64,8 @@ interface MusicState {
   toggleShuffle: () => void;
   cycleRepeat: () => void;
   setVolume: (v: number) => void;
+  setPlaybackPosition: (currentTime: number, duration: number) => void;
+  seekTo: (time: number) => void;
 }
 
 export const useMusicStore = create<MusicState>((set, get) => ({
@@ -59,6 +79,8 @@ export const useMusicStore = create<MusicState>((set, get) => ({
   shuffle: false,
   repeat: "off",
   volume: Number(localStorage.getItem("felix.music.volume") ?? "0.8"),
+  currentTime: 0,
+  duration: 0,
 
   hydrate: async () => {
     try {
@@ -169,5 +191,10 @@ export const useMusicStore = create<MusicState>((set, get) => ({
   setVolume: (v) => {
     localStorage.setItem("felix.music.volume", String(v));
     set({ volume: v });
+  },
+  setPlaybackPosition: (currentTime, duration) => set({ currentTime, duration }),
+  seekTo: (time) => {
+    if (audioEl) audioEl.currentTime = time;
+    set({ currentTime: time });
   },
 }));

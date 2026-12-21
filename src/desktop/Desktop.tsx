@@ -11,6 +11,7 @@ import { setCompanionVisible } from "@/services/system";
 import { appLaunchedFromCompanion } from "@/services/companionBridge";
 import { IllustratedRoom } from "./room/IllustratedRoom";
 import { RoomErrorBoundary } from "./room/RoomErrorBoundary";
+import { GlobalMusicAudio } from "./GlobalMusicAudio";
 
 export function Desktop() {
   const desktopEnvironment = useSettingsStore((s) => s.settings.desktopEnvironment);
@@ -55,6 +56,7 @@ export function Desktop() {
       ) : (
         <Wallpaper />
       )}
+      <GlobalMusicAudio />
       <WidgetLayer />
       <WindowManager />
       <AppLauncher />

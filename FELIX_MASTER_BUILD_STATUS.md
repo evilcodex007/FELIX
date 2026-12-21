@@ -1120,3 +1120,63 @@ against.
   and the content continues to fill the window afterward (resize handles
   are react-rnd's own absolutely-positioned overlay elements, unaffected
   by this change).
+
+## Music desktop widget + global audio engine (2026-12-21)
+
+**What was built:** A real, functional Music desktop widget (`src/widgets/MusicWidget.tsx`),
+selected by the user as the first item to implement from `FELIX_COMPLETE_FEATURE_AUDIT.md`'s
+prioritized next-steps list (that audit had flagged Music as "the single clearest
+'named but missing' feature in the whole audit" — no music widget existed at all).
+
+**Architectural fix required first:** Before the audit, Music's `<audio>` element and
+all of its play/pause/volume/seek logic lived entirely inside `MusicPlayerBar.tsx`,
+which only renders while the Music app window is open. That meant closing the Music
+window silently stopped playback even though `musicStore.isPlaying` still reported
+`true` — so a desktop widget built on top of that store would have shown fake "still
+playing" state. Per the project's "no fake functionality" rule, this was fixed properly
+rather than worked around:
+
+- Extracted the real `<audio>` element into a new always-mounted component,
+  `src/desktop/GlobalMusicAudio.tsx`, mounted once at the desktop root in
+  `Desktop.tsx` (not conditional on any window being open). Playback now survives
+  opening/closing the Music module window.
+- `musicStore.ts` gained `currentTime`/`duration` state (kept in sync by the global
+  audio engine's `onTimeUpdate`/`onLoadedMetadata`), a `setPlaybackPosition` action,
+  a `seekTo` action, and a module-level `bindMusicAudioElement` so `seekTo` can
+  imperatively set `audioEl.currentTime` without putting a DOM node into Zustand state.
+- `MusicPlayerBar.tsx` was refactored to read `currentTime`/`duration` from the store
+  and call `seekTo` instead of owning its own `<audio>` ref — its own UI and styling
+  are unchanged.
+
+**The widget:** `MusicWidget.tsx` reads the real `musicStore` (current track, artwork,
+artist, play/pause, prev/next, live progress) and renders a compact widget matching
+the existing widget visual language (`--felix-widget-bg`/`--felix-widget-border`,
+pinned-to-wall treatment in room mode). With no track queued, it shows an honest
+empty state — "Nothing playing — open Music to start listening." — rather than
+placeholder/fake content, consistent with every other widget in the app.
+Registered as widget type `"music"` in `widgetTypes.ts` / `widgetRegistry.ts`, so it
+is addable from the desktop right-click → "Add widget" gallery like any other widget.
+
+**Verification:**
+- `npx tsc --noEmit`, `npx vitest run` (35/35), `npx vite build`, and `cargo build`
+  (src-tauri) all pass clean — no new warnings beyond the pre-existing unrelated ones.
+- Live Xvfb/Playwright run: added the Music widget via the desktop context menu,
+  confirmed it renders the correct empty state, styled consistently with the room
+  (Forest Sanctuary), positioned and sized like other widgets. Opened the Music
+  module window afterward and confirmed it still renders normally (Library view,
+  import button, search, empty-library state) — the `MusicPlayerBar` refactor did
+  not change its behavior or appearance.
+- **Honest limitation:** end-to-end live playback persistence (play a real track,
+  close the Music window, confirm the widget keeps showing it playing) could not be
+  tested in this sandbox — there is no real Tauri runtime here (`convertFileSrc` and
+  other `@tauri-apps/api` calls throw when invoked outside a compiled Tauri binary),
+  and no real audio file to import. This was verified structurally instead: confirmed
+  via grep that exactly one `<audio>` element exists in the whole codebase, now in
+  `GlobalMusicAudio.tsx`, and that `MusicPlayerBar.tsx` no longer references
+  `audioRef`/`<audio` at all — i.e. the only `<audio>` element left is the one mounted
+  at the desktop root, independent of the Music window's lifecycle. Real end-to-end
+  verification needs a real Windows/macOS/Linux Tauri build with an actual audio file.
+
+**Next from the audit's prioritized list:** room hotspots (notably a Music hotspot
+in Sunset Music Room, which currently has none), ambient effects, then the
+remaining per-module work in the order the audit lays out.
