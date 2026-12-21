@@ -12,6 +12,48 @@ function nextWidgetId(): string {
   return `widget_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 }
 
+function rectsOverlap(
+  a: { x: number; y: number; width: number; height: number },
+  b: { x: number; y: number; width: number; height: number }
+): boolean {
+  return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+}
+
+/**
+ * Two widgets added at (or near) the same spot — e.g. right-clicking the
+ * same corner of the desktop twice across separate sessions — used to land
+ * exactly on top of each other with no way to tell them apart until you
+ * dragged one off. Cascades the new widget's position, Windows/macOS-style,
+ * until it clears every existing widget's rect, instead of ever planting
+ * one widget directly on top of another.
+ */
+const CASCADE_STEP = 32;
+const CASCADE_MAX_ATTEMPTS = 24;
+const CASCADE_COLUMNS = 6;
+
+function findFreePosition(
+  requested: { x: number; y: number },
+  size: { width: number; height: number },
+  existing: WidgetInstance[]
+): { x: number; y: number } {
+  for (let attempt = 0; attempt < CASCADE_MAX_ATTEMPTS; attempt++) {
+    const candidate = {
+      x: requested.x + CASCADE_STEP * (attempt % CASCADE_COLUMNS),
+      y: requested.y + CASCADE_STEP * Math.floor(attempt / CASCADE_COLUMNS),
+    };
+    const candidateRect = { ...candidate, ...size };
+    const collides = existing.some((w) => rectsOverlap(candidateRect, w));
+    if (!collides) return candidate;
+  }
+  // Every cascade slot collided (an unusual number of widgets already
+  // stacked nearby) — fall back to the last offset tried rather than loop
+  // forever; it's still clearly offset from the originally requested spot.
+  return {
+    x: requested.x + CASCADE_STEP * ((CASCADE_MAX_ATTEMPTS - 1) % CASCADE_COLUMNS),
+    y: requested.y + CASCADE_STEP * Math.floor((CASCADE_MAX_ATTEMPTS - 1) / CASCADE_COLUMNS),
+  };
+}
+
 function toRecord(w: WidgetInstance): WidgetRecord {
   return {
     id: w.id,
@@ -70,11 +112,13 @@ export const useWidgetStore = create<WidgetState>((set, get) => ({
 
   addWidget: (type, at) => {
     const def = WIDGET_REGISTRY[type];
+    const requested = { x: at?.x ?? 24, y: at?.y ?? 24 };
+    const position = findFreePosition(requested, def.defaultSize, get().widgets);
     const widget: WidgetInstance = {
       id: nextWidgetId(),
       widgetType: type,
-      x: at?.x ?? 24,
-      y: at?.y ?? 24,
+      x: position.x,
+      y: position.y,
       width: def.defaultSize.width,
       height: def.defaultSize.height,
       config: {},

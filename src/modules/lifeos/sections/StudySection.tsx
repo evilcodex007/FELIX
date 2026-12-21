@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Plus, GraduationCap, Play, Pause, RotateCcw, Trash2, BookOpen, CheckSquare } from "lucide-react";
 import { useLifeOsStore } from "@/stores/lifeosStore";
 import type { AssignmentRecord, StudySubjectRecord, StudyTopicRecord } from "@/services/lifeos";
+import { emitCompanionReaction } from "@/services/companionBridge";
 import { Card, SectionHeader, EmptyState, Modal, FieldLabel, TextInput, Select, PrimaryButton, GhostButton, Chip } from "../shared/ui";
 
 type PomodoroPhase = "focus" | "short_break" | "long_break";
@@ -258,12 +259,30 @@ function PomodoroTimer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [running, phase]);
 
+  // Felix reacts to an actual focus session running, not just the Study
+  // module being open — his reaction system is otherwise one-shot (it
+  // auto-reverts to idle after 1.6s, see CompanionApp.tsx/RoomFelix2D.tsx),
+  // so this re-emits "studying" on an interval shorter than that window for
+  // as long as a focus session is actually counting down. Pausing, resetting
+  // or finishing the session just stops the re-emits, and the last one
+  // expires back to idle (or to the "celebrating" one-shot below) on its own
+  // — no explicit idle emit here, so it can never race with that one-shot.
+  useEffect(() => {
+    if (!running || phase !== "focus") return;
+    emitCompanionReaction("studying").catch(() => {});
+    const id = window.setInterval(() => {
+      emitCompanionReaction("studying").catch(() => {});
+    }, 1400);
+    return () => window.clearInterval(id);
+  }, [running, phase]);
+
   function handlePhaseComplete() {
     setRunning(false);
     if (phase === "focus") {
       const nextCount = completedFocusCount + 1;
       setCompletedFocusCount(nextCount);
       onLogSession(activeSubjectId, null, "pomodoro", settings.pomodoroFocusMinutes, null);
+      void emitCompanionReaction("celebrating");
       setPhase(nextCount % settings.pomodoroSessionsBeforeLongBreak === 0 ? "long_break" : "short_break");
     } else {
       setPhase("focus");

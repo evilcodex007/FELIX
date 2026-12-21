@@ -8,6 +8,7 @@ import {
   saveWindowState,
   type PersistedWindowState,
 } from "@/services/db";
+import { emitCompanionReaction, reactionForAppOpen } from "@/services/companionBridge";
 
 let zCounter = 10;
 let cascadeOffset = 0;
@@ -136,6 +137,10 @@ export const useWindowStore = create<WindowState>((set, get) => ({
       windows: [...s.windows.map((w) => ({ ...w, focused: false })), win],
     }));
     persist(win);
+    // A genuinely new window, not a refocus of one already open (the
+    // `existing` branch above returns before here) — Felix glances toward
+    // whatever just appeared instead of sitting idle through it.
+    emitCompanionReaction(reactionForAppOpen(appId)).catch(() => {});
     return instanceId;
   },
 
@@ -146,6 +151,7 @@ export const useWindowStore = create<WindowState>((set, get) => ({
     closeWindowState(instanceId).catch((err) =>
       console.error("Failed to close window state", err)
     );
+    emitCompanionReaction("waving").catch(() => {});
   },
 
   focus: (instanceId) => {

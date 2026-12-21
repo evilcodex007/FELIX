@@ -10,7 +10,7 @@ rust-version = "1.77"
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = { version = "2", features = ["tray-icon"] }
+tauri = { version = "2", features = ["tray-icon", "protocol-asset"] }
 tauri-plugin-autostart = "2"
 tauri-plugin-single-instance = "2"
 tauri-plugin-window-state = "2"
@@ -39,6 +39,9 @@ futures-core = "0.3"
 # Books (Phase 5)
 lopdf = { version = "0.34", default-features = false, features = ["nom_parser"] }
 tauri-plugin-dialog = "2.0.0-rc.8"
+
+# Music (Phase 6): real audio tag/duration reading — no fabricated metadata.
+lofty = "0.21"
 
 [dev-dependencies]
 mockito = "1"

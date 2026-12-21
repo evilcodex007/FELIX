@@ -100,7 +100,7 @@ pub fn tool_schemas() -> Vec<ToolSchema> {
                 "properties": {
                     "theme_id": {
                         "type": "string",
-                        "enum": ["christmas", "halloween", "diwali", "rainy-days", "spring",
+                        "enum": ["cozy-study", "christmas", "halloween", "diwali", "rainy-days", "spring",
                                  "summer", "autumn", "winter", "minimal-dark"]
                     }
                 },

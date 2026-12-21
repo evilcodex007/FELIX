@@ -69,6 +69,7 @@ export interface ManagedWindow {
 // ---------------------------------------------------------------------------
 
 export type ThemeId =
+  | "cozy-study"
   | "christmas"
   | "halloween"
   | "diwali"
@@ -114,7 +115,7 @@ export interface ThemeDefinition {
   /** Name of an ambient/ wallpaper overlay effect component, if any. */
   ambientEffect?: "snowfall" | "rain" | "fireflies" | "falling-leaves" | "petals" | null;
   ambientSound?: string | null;
-  companionOutfit: string;
+  companionOutfit: CompanionOutfitId;
   fontDisplay: string;
 }
 
@@ -144,7 +145,6 @@ export type CompanionAnimationState =
   | "working"
   | "sad"
   | "celebrating"
-  | "hover-reaction"
   | "walking"
   | "reading"
   | "studying"
@@ -156,16 +156,56 @@ export interface CompanionPosition {
   y: number;
 }
 
-/** Emitted by the main window, consumed by the companion window. */
-export interface DockHoverEvent {
-  appId: AppId | null;
-  /** Global (screen) coordinates of the hovered dock icon's center. */
-  screenX: number;
-  screenY: number;
-  /** Which animation state Felix should play while hovering this app
-   * (Phase 2: per-app reactions — Books->thinking, Music->happy, ...). */
-  expression?: CompanionAnimationState;
+/** Outfits a theme can dress Felix in, or that the user can pick explicitly. */
+export type CompanionOutfitId =
+  | "default"
+  | "christmas-sweater"
+  | "diwali-kurta"
+  | "halloween-cloak"
+  | "spring-cardigan";
+
+/** A user-selectable resting mood for Felix's idle pose, independent of the
+ * reactive `CompanionAnimationState` overlays (talking, working, etc.), which
+ * still take priority whenever one is active. */
+export type CompanionExpression = "calm" | "cheerful" | "sleepy-eyed" | "focused";
+
+// ---------------------------------------------------------------------------
+// Room environment: real time-of-day + real weather
+// ---------------------------------------------------------------------------
+
+/** Six time-of-day bands the illustrated room's lighting is classified into,
+ * derived from the real system clock (see roomEnvironment.ts). */
+export type RoomTimePhase =
+  | "early-morning"
+  | "late-morning"
+  | "afternoon"
+  | "sunset"
+  | "dusk"
+  | "night";
+
+/** Collapsed from the weather provider's real condition codes — never
+ * invented client-side. "unknown" is the honest state while loading or when
+ * the service is unavailable, and renders a neutral, weather-agnostic room. */
+export type WeatherCondition = "clear" | "cloudy" | "rain" | "storm" | "snow" | "unknown";
+
+export interface WeatherSnapshot {
+  condition: WeatherCondition;
+  temperatureC: number;
+  locationName: string;
+  /** Epoch ms of the last successful fetch, shown to the user as "updated X ago". */
+  updatedAt: number;
 }
+
+export interface WeatherLocation {
+  name: string;
+  latitude: number;
+  longitude: number;
+}
+
+/** Which real illustrated room photo is the desktop's background. Each one
+ * is a licensed image bundled under src/assets/rooms/ — see roomBackgrounds.ts
+ * for the exact files and which atmosphere each is used for. */
+export type RoomId = "forest" | "sunset-music";
 
 // ---------------------------------------------------------------------------
 // Settings (mirrors src-tauri/migrations settings table)
@@ -183,10 +223,32 @@ export interface AppSettings {
   launchAtStartup: boolean;
   startMinimized: boolean;
   closeToTray: boolean;
+  /** "room" = the immersive 3D cozy room; "classic" = the flat wallpaper. */
+  desktopEnvironment: "room" | "classic";
+  /** "auto" picks high/low from a real WebGL2-capability check; a user override sticks. */
+  roomGraphicsQuality: "auto" | "high" | "low";
+  /** "auto" follows the active theme's `companionOutfit`; anything else is an
+   * explicit user override that sticks across theme changes. */
+  companionOutfit: "auto" | CompanionOutfitId;
+  companionExpression: CompanionExpression;
+  /** "auto" reads real local time + real weather to pick the room's lighting
+   * and sky; "manual" lets the user pin one time phase for QA/preference. */
+  roomAtmosphereMode: "auto" | "manual";
+  manualRoomTimePhase: RoomTimePhase;
+  /** "auto" asks browser geolocation once and remembers the result; "manual"
+   * always uses weatherLocation below. Never silently assumes a city. */
+  weatherLocationMode: "auto" | "manual";
+  weatherLocation: WeatherLocation | null;
+  weatherEnabled: boolean;
+  activeRoom: RoomId;
+  /** Candle/lantern/lamp flicker glow + floating dust-mote particles over
+   * the illustrated room. Purely decorative, so it's the one atmosphere
+   * setting with an explicit off switch — see RoomAmbientEffects. */
+  roomAmbientEffectsEnabled: boolean;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
-  activeTheme: "christmas",
+  activeTheme: "cozy-study",
   autoThemeSwitching: false,
   dockPosition: "bottom",
   dockSize: 64,
@@ -197,4 +259,15 @@ export const DEFAULT_SETTINGS: AppSettings = {
   launchAtStartup: false,
   startMinimized: false,
   closeToTray: true,
+  desktopEnvironment: "room",
+  roomGraphicsQuality: "auto",
+  companionOutfit: "auto",
+  companionExpression: "calm",
+  roomAtmosphereMode: "auto",
+  manualRoomTimePhase: "afternoon",
+  weatherLocationMode: "auto",
+  weatherLocation: null,
+  weatherEnabled: true,
+  activeRoom: "forest",
+  roomAmbientEffectsEnabled: true,
 };

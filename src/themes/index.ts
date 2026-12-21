@@ -5,8 +5,10 @@ import { halloweenTheme } from "./halloween";
 import { diwaliTheme } from "./diwali";
 import { springTheme } from "./spring";
 import { plannedThemes } from "./planned-themes";
+import { cozyStudyTheme } from "./cozy-study";
 
 export const THEME_REGISTRY: Record<ThemeId, ThemeDefinition> = {
+  "cozy-study": cozyStudyTheme,
   christmas: christmasTheme,
   "minimal-dark": minimalDarkTheme,
   halloween: halloweenTheme,
@@ -19,6 +21,7 @@ export const THEME_REGISTRY: Record<ThemeId, ThemeDefinition> = {
 };
 
 export const THEME_ORDER: ThemeId[] = [
+  "cozy-study",
   "christmas",
   "winter",
   "halloween",

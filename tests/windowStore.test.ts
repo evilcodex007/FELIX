@@ -1,5 +1,12 @@
-import { describe, expect, it, beforeEach } from "vitest";
-import { useWindowStore } from "@/stores/windowStore";
+import { describe, expect, it, vi, beforeEach } from "vitest";
+
+const emitSpy = vi.fn().mockResolvedValue(undefined);
+vi.mock("@tauri-apps/api/event", () => ({
+  emit: (...args: unknown[]) => emitSpy(...args),
+  listen: vi.fn().mockResolvedValue(() => {}),
+}));
+
+const { useWindowStore } = await import("@/stores/windowStore");
 
 function resetStore() {
   useWindowStore.setState({ windows: [], hydrated: false });
@@ -8,6 +15,28 @@ function resetStore() {
 describe("windowStore", () => {
   beforeEach(() => {
     resetStore();
+    emitSpy.mockClear();
+  });
+
+  it("opening a new window makes Felix react to match what that app actually does", () => {
+    useWindowStore.getState().open("books");
+    expect(emitSpy).toHaveBeenCalledWith("felix://companion-react", { state: "reading" });
+  });
+
+  it("re-focusing an already-open window does not fire another reaction", () => {
+    useWindowStore.getState().open("music");
+    emitSpy.mockClear();
+
+    useWindowStore.getState().open("music");
+    expect(emitSpy).not.toHaveBeenCalled();
+  });
+
+  it("closing a window makes Felix wave", () => {
+    const id = useWindowStore.getState().open("home");
+    emitSpy.mockClear();
+
+    useWindowStore.getState().close(id);
+    expect(emitSpy).toHaveBeenCalledWith("felix://companion-react", { state: "waving" });
   });
 
   it("opens a new window with a cascaded position and focuses it", () => {

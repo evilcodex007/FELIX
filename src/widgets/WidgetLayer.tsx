@@ -1,8 +1,9 @@
 import { Rnd } from "react-rnd";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import { useWidgetStore } from "./widgetStore";
 import { WIDGET_REGISTRY } from "./widgetRegistry";
+import { useSettingsStore } from "@/stores/settingsStore";
 
 const LEGACY_CLOCK_POSITION_KEY = "felix.widgets.clock.position";
 
@@ -22,6 +23,13 @@ export function WidgetLayer() {
   const addWidget = useWidgetStore((s) => s.addWidget);
   const removeWidget = useWidgetStore((s) => s.removeWidget);
   const updateRect = useWidgetStore((s) => s.updateRect);
+  // In the 3D room, a flat dashboard card just floating over the rendered
+  // scene reads as a sticker pasted on top of a photo. Pinning it to the
+  // room's own corkboard-and-washi-tape visual language (there's a literal
+  // pinboard on the wall) makes it read as something that belongs in the
+  // room instead. Classic wallpaper mode keeps the plain card look it
+  // always had — that flat background never had this problem.
+  const pinnedStyle = useSettingsStore((s) => s.settings.desktopEnvironment === "room");
 
   // One-time correction for installs that already seeded a Clock widget at
   // the old default position (24,24), which the launcher button (fixed at
@@ -38,8 +46,17 @@ export function WidgetLayer() {
   // localStorage. If this is the very first Phase-2 launch (no widgets in
   // SQLite yet) and that old key exists, carry the Clock over instead of
   // silently losing it.
+  //
+  // `seeded` guards this independently of React re-rendering: in dev,
+  // StrictMode fires this effect twice against the same `widgets: []`
+  // closure before the first `addWidget` call's state update has caused a
+  // re-render, so the `widgets.length > 0` check alone isn't enough to stop
+  // a second Clock from being seeded on top of the first — this ref makes
+  // the seed a true one-shot regardless of render timing.
+  const seeded = useRef(false);
   useEffect(() => {
-    if (!hydrated || widgets.length > 0) return;
+    if (!hydrated || widgets.length > 0 || seeded.current) return;
+    seeded.current = true;
     try {
       const raw = localStorage.getItem(LEGACY_CLOCK_POSITION_KEY);
       if (raw) {
@@ -83,8 +100,23 @@ export function WidgetLayer() {
           >
             <div
               className="relative felix-card-hover rounded-[var(--felix-radius-lg)] animate-pop-in"
-              style={{ filter: "drop-shadow(0 10px 24px rgba(0,0,0,0.35))" }}
+              style={{
+                filter: pinnedStyle
+                  ? "drop-shadow(0 16px 28px rgba(0,0,0,0.45)) drop-shadow(0 2px 4px rgba(0,0,0,0.3))"
+                  : "drop-shadow(0 10px 24px rgba(0,0,0,0.35))",
+              }}
             >
+              {pinnedStyle && (
+                <div
+                  aria-hidden
+                  className="absolute left-1/2 -top-2.5 w-9 h-5 -translate-x-1/2 -rotate-2 rounded-[2px]"
+                  style={{
+                    background: "var(--felix-accent)",
+                    opacity: 0.55,
+                    boxShadow: "0 2px 4px rgba(0,0,0,0.25)",
+                  }}
+                />
+              )}
               <Component />
               <button
                 onClick={() => removeWidget(widget.id)}

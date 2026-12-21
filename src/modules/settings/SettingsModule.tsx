@@ -6,6 +6,8 @@ import { setLaunchAtStartup } from "@/services/system";
 import { getAppVersion, getDbInfo } from "@/services/db";
 import type { ThemeId } from "@/types";
 import { AiSettingsSection } from "./AiSettingsSection";
+import { WeatherSettingsSection } from "./WeatherSettingsSection";
+import { ROOM_REGISTRY, ROOM_ORDER } from "@/desktop/room/roomBackgrounds";
 
 export function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -118,6 +120,36 @@ export function SettingsModule() {
         </div>
       </Section>
 
+      <Section title="Room">
+        <div className="grid grid-cols-2 gap-3">
+          {ROOM_ORDER.map((id) => {
+            const room = ROOM_REGISTRY[id];
+            const active = id === settings.activeRoom;
+            return (
+              <button
+                key={id}
+                onClick={() => update({ activeRoom: id })}
+                className="felix-focus-ring rounded-xl overflow-hidden text-left transition-all duration-200 hover:scale-[1.02]"
+                style={{
+                  border: active ? "1.5px solid var(--felix-accent)" : "1px solid var(--felix-border)",
+                  boxShadow: active ? "0 0 0 1px var(--felix-accent)" : "var(--felix-shadow-soft)",
+                }}
+              >
+                <img src={room.images.day} alt="" className="w-full h-20 object-cover" draggable={false} />
+                <div className="px-3 py-2 text-xs font-medium" style={{ color: "var(--felix-text-primary)" }}>
+                  {room.name}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+        <Toggle
+          checked={settings.roomAmbientEffectsEnabled}
+          onChange={(v) => update({ roomAmbientEffectsEnabled: v })}
+          label="Ambient effects (lamp/candle glow, floating dust motes)"
+        />
+      </Section>
+
       <Section title="Desktop">
         <div className="flex items-center justify-between py-2">
           <span className="text-sm" style={{ color: "var(--felix-text-primary)" }}>
@@ -207,6 +239,8 @@ export function SettingsModule() {
           </p>
         )}
       </Section>
+
+      <WeatherSettingsSection />
 
       <AiSettingsSection />
 

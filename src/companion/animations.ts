@@ -4,11 +4,14 @@ import type { CompanionAnimationState } from "@/types";
  * Animation-state metadata for the anime Felix companion.
  *
  * This is the modular animation framework called for in Phase 3: a single
- * table the renderer (FelixCharacter.tsx), the idle-behavior scheduler and
- * the dock-hover reaction system all read from. Swapping a placeholder for
+ * table the renderer (FelixCharacter.tsx) and the idle-behavior scheduler
+ * both read from. Swapping a placeholder for
  * final character art (a sprite sheet or a set of PNG/WebP frames produced
  * from the Phase-0 character sheet) means changing `asset` and `frames`
  * here — nothing else in the companion needs to change.
+ *
+ * Felix reacts only to real interactions (a task completed, a chapter
+ * finished, an AI reply) — there is deliberately no dock-hover state.
  *
  * PLACEHOLDER ASSETS: `asset: null` means FelixCharacter falls back to a
  * procedurally drawn SVG placeholder (see CompanionPlaceholderArt.tsx),
@@ -41,7 +44,6 @@ export const ANIMATION_CLIPS: Record<CompanionAnimationState, AnimationClip> = {
   working: { state: "working", label: "Working", asset: null, frameCount: 4, fps: 6, loop: true, durationMs: null },
   sad: { state: "sad", label: "Sad", asset: null, frameCount: 3, fps: 4, loop: false, durationMs: 1600 },
   celebrating: { state: "celebrating", label: "Celebrating", asset: null, frameCount: 6, fps: 12, loop: false, durationMs: 1800 },
-  "hover-reaction": { state: "hover-reaction", label: "Dock Hover Reaction", asset: null, frameCount: 4, fps: 10, loop: false, durationMs: 900 },
   walking: { state: "walking", label: "Walking/Floating Transition", asset: null, frameCount: 4, fps: 8, loop: true, durationMs: null },
   reading: { state: "reading", label: "Reading", asset: null, frameCount: 3, fps: 4, loop: true, durationMs: null },
   studying: { state: "studying", label: "Studying", asset: null, frameCount: 3, fps: 4, loop: true, durationMs: null },
