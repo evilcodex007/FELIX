@@ -78,6 +78,7 @@ export const ROOM_REGISTRY: Record<RoomId, RoomDefinition> = {
     felixPosition: { left: "14%", top: "94%" },
     hotspots: {
       desk: { left: "38%", top: "45%", width: "30%", height: "40%" },
+      turntable: { left: "2%", top: "68%", width: "32%", height: "20%" },
     },
     roomPalette: {
       palette: {

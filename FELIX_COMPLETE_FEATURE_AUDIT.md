@@ -66,18 +66,18 @@ not `BACKEND ONLY`, because nothing actually reads or writes through it.
 
 - Where: `src/desktop/room/IllustratedRoom.tsx`, `roomBackgrounds.ts`,
   `roomHotspots.ts`, `RoomHotspot2D.tsx`.
-- What exists: `ROOM_HOTSPOTS` (3 defined: `desk`→FELIX AI, `bookshelf`→
-  Books, `daybed`→Wellness). Each `RoomDefinition` attaches a subset of
-  these at percent-based positions — Forest Sanctuary has `bookshelf` +
-  `daybed`; Sunset Music Room has only `desk`. Hotspots render as
-  transparent `<button>` overlays (`RoomHotspot2D.tsx`) with a hover
-  highlight, not giant invisible click-everywhere regions — this part
-  matches the brief's "do not make the entire background one giant
-  clickable button" requirement.
-- What's missing against the brief's §2.1 table: **no Music hotspot**
-  (despite Sunset Music Room visibly containing a turntable/keyboard in
-  the photo itself — currently you cannot open Music by clicking the room
-  it's named after), no Calendar hotspot, no Wardrobe/decoration hotspot,
+- What exists: `ROOM_HOTSPOTS` (4 defined: `desk`→FELIX AI, `bookshelf`→
+  Books, `daybed`→Wellness, `turntable`→Music). Each `RoomDefinition`
+  attaches a subset of these at percent-based positions — Forest Sanctuary
+  has `bookshelf` + `daybed`; Sunset Music Room has `desk` + `turntable`.
+  Hotspots render as transparent `<button>` overlays (`RoomHotspot2D.tsx`)
+  with a hover highlight, not giant invisible click-everywhere regions —
+  this part matches the brief's "do not make the entire background one
+  giant clickable button" requirement.
+- **Update (2026-12-21): Music hotspot built.** Sunset Music Room now has a
+  `turntable` hotspot over its vinyl-record player/shelf, opening Music —
+  live Xvfb-verified (see `FELIX_MASTER_BUILD_STATUS.md`). Remaining gaps
+  against the brief's §2.1 table: no Calendar hotspot, no Wardrobe/decoration hotspot,
   no Games hotspot (app doesn't exist yet anyway), no STAY SPACE hotspot
   (ditto), no fireplace/ambience-controls hotspot, no window→weather-
   settings hotspot.
@@ -452,9 +452,9 @@ reading of the five placeholder modules or the available ones.
 This section exists to make Stage 2 onward actionable without re-deriving
 this audit:
 
-1. **Room hotspots**: add a Music hotspot to Sunset Music Room (it's
-   visually a music room with no way to open Music from it), and
-   Calendar/wardrobe hotspots where composition allows. Add STAY SPACE to
+1. **Room hotspots**: ~~add a Music hotspot to Sunset Music Room~~ **done
+   (2026-12-21)** — see §4. Remaining: Calendar/wardrobe hotspots where
+   composition allows. Add STAY SPACE to
    `DOCK_APP_ORDER` once that module exists (currently entirely missing
    from the dock).
 2. **Music widget**: build it — the brief explicitly calls for a

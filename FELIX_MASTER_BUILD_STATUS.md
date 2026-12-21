@@ -1180,3 +1180,31 @@ is addable from the desktop right-click → "Add widget" gallery like any other 
 **Next from the audit's prioritized list:** room hotspots (notably a Music hotspot
 in Sunset Music Room, which currently has none), ambient effects, then the
 remaining per-module work in the order the audit lays out.
+
+## Music hotspot in Sunset Music Room (2026-12-21)
+
+**What was built:** `FELIX_COMPLETE_FEATURE_AUDIT.md` had flagged that the
+Sunset Music Room — visually a music room (turntable, synth, vinyl shelf) —
+had no way to open Music by clicking the room itself; its only hotspot was
+`desk` (FELIX AI). Added a new `turntable` hotspot (`src/desktop/room/
+roomHotspots.ts`) mapped to the real, already-registered `music` app id, and
+positioned it (`src/desktop/room/roomBackgrounds.ts`) over the turntable and
+vinyl-record shelf in the bottom-left of the Sunset Music Room photo, clear
+of the existing `desk` hotspot's box (no overlap).
+
+**Verification:**
+- `npx tsc --noEmit` and `npx vitest run` (35/35) both clean.
+- Live Xvfb/Playwright run: switched the active room to Sunset Music Room
+  via Settings, confirmed the new hotspot hovers with a "MUSIC" label over
+  the turntable/vinyl-shelf area (not overlapping the desk hotspot or
+  Felix), and clicking it opens the real Music module window. Screenshots:
+  room before hover, room with hotspot hover highlight + label, and the
+  Music module open after the click.
+- The only console errors observed (`Cannot read properties of undefined
+  (reading 'invoke')`) are the same pre-existing sandbox limitation noted
+  throughout this project — no real Tauri `invoke` bridge exists when
+  running via plain `vite` in a browser — not a regression from this change.
+
+**Next from the audit's prioritized list:** ambient effects (fireplace
+flicker/lamp glow/floating particles + a disable toggle), then the rest of
+the per-module work in the order the audit lays out.
