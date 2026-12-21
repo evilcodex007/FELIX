@@ -1070,3 +1070,53 @@ that room is active.
   override (if one is ever added) still falls back to the theme's own
   colors as before.
 - PR #8 remains open and unmerged, per standing instruction.
+
+## Bug fix — floating window content not filling window height (2026-12-21)
+
+Reported: the Music window's outer border extended well past its actual
+content, leaving a large block of empty dark background below the real
+interface, making the window look broken/unfinished.
+
+### Root cause
+
+`src/windows/FloatingWindow.tsx` renders each app window via `react-rnd`'s
+`<Rnd>`, with a `className` of `"...flex flex-col shadow-window"` meant to
+make the title bar and content area stack as a flex column filling the
+window. But `react-rnd` sets its own inline `style` on that same root
+element (`position`, `width`, `height`, `transform`, and critically
+`display: inline-block`) — and inline styles always beat CSS classes, so
+`react-rnd`'s `display: inline-block` silently defeated the `flex`/`flex-col`
+classes. With no real flex container, the title bar and content div just
+stacked at their own natural (block) heights instead of being stretched to
+fill the window — so any module whose content was shorter than the
+window's `defaultSize` height (Music's empty-library state, for example)
+left a visible gap of flat background below it, down to the window's
+actual border. This affected every app window, not just Music.
+
+### Fix
+
+Added `display: "flex"` and `flexDirection: "column"` to the `style` object
+already passed to `<Rnd>` in `FloatingWindow.tsx` (merged in after
+react-rnd's own style, so it takes effect the same way the existing
+`border`/`boxShadow` overrides already did). No module-level CSS or
+markup changed — the existing `flex flex-col` classes, `min-h-0`/`flex-1`
+wrappers and `min-h-full` content divs in Music/Books/LifeOS/FELIX AI were
+already correct; they just needed a real flex container to stretch
+against.
+
+### Verification performed
+
+- `npx tsc --noEmit`, `npx vitest run` (35/35), `npx vite build`: all clean.
+- Live Playwright diagnostic against the dev server: before the fix, the
+  Music window's Rnd computed `display: block` and its content area
+  measured 422.5px tall inside a 660px-tall window (≈190px of dead space).
+  After the fix, computed `display: flex` and the content area correctly
+  measures 613px — exactly the window's content area (660px window minus
+  the 45px title bar and 2px border), with zero dead space.
+- Screenshotted Music, Books, LifeOS and FELIX AI after the fix: in every
+  case the sidebar and main content now share the full window height and
+  the window's border sits exactly at the content's edge.
+- Confirmed dragging the window by its title bar still works correctly
+  and the content continues to fill the window afterward (resize handles
+  are react-rnd's own absolutely-positioned overlay elements, unaffected
+  by this change).

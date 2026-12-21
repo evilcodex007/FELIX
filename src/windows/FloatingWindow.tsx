@@ -41,6 +41,16 @@ export function FloatingWindow({ win }: Props) {
       enableResizing={!win.maximized}
       style={{
         zIndex: win.zIndex,
+        // react-rnd's own default inline style sets `display: inline-block`,
+        // which (inline styles beating classes) silently defeats the
+        // `flex flex-col` Tailwind classes below. Without a real flex
+        // container here, the title bar + content div just stack at their
+        // natural content height instead of filling the window, leaving
+        // blank space below shorter module content. Overriding display
+        // here (our style prop is merged after react-rnd's own) restores
+        // the flex layout the className already asks for.
+        display: "flex",
+        flexDirection: "column",
         border: win.focused ? "1px solid var(--felix-accent)" : "1px solid var(--felix-border)",
         boxShadow: win.focused
           ? "0 24px 70px -14px rgba(0,0,0,0.6), 0 0 0 1px rgba(212,162,76,0.15), 0 0 32px -8px rgba(212,162,76,0.25)"
