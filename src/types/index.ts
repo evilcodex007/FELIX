@@ -170,6 +170,44 @@ export type CompanionOutfitId =
 export type CompanionExpression = "calm" | "cheerful" | "sleepy-eyed" | "focused";
 
 // ---------------------------------------------------------------------------
+// Room environment: real time-of-day + real weather
+// ---------------------------------------------------------------------------
+
+/** Six time-of-day bands the illustrated room's lighting is classified into,
+ * derived from the real system clock (see roomEnvironment.ts). */
+export type RoomTimePhase =
+  | "early-morning"
+  | "late-morning"
+  | "afternoon"
+  | "sunset"
+  | "dusk"
+  | "night";
+
+/** Collapsed from the weather provider's real condition codes — never
+ * invented client-side. "unknown" is the honest state while loading or when
+ * the service is unavailable, and renders a neutral, weather-agnostic room. */
+export type WeatherCondition = "clear" | "cloudy" | "rain" | "storm" | "snow" | "unknown";
+
+export interface WeatherSnapshot {
+  condition: WeatherCondition;
+  temperatureC: number;
+  locationName: string;
+  /** Epoch ms of the last successful fetch, shown to the user as "updated X ago". */
+  updatedAt: number;
+}
+
+export interface WeatherLocation {
+  name: string;
+  latitude: number;
+  longitude: number;
+}
+
+/** Which real illustrated room photo is the desktop's background. Each one
+ * is a licensed image bundled under src/assets/rooms/ — see roomBackgrounds.ts
+ * for the exact files and which atmosphere each is used for. */
+export type RoomId = "forest" | "sunset-music";
+
+// ---------------------------------------------------------------------------
 // Settings (mirrors src-tauri/migrations settings table)
 // ---------------------------------------------------------------------------
 
@@ -193,6 +231,16 @@ export interface AppSettings {
    * explicit user override that sticks across theme changes. */
   companionOutfit: "auto" | CompanionOutfitId;
   companionExpression: CompanionExpression;
+  /** "auto" reads real local time + real weather to pick the room's lighting
+   * and sky; "manual" lets the user pin one time phase for QA/preference. */
+  roomAtmosphereMode: "auto" | "manual";
+  manualRoomTimePhase: RoomTimePhase;
+  /** "auto" asks browser geolocation once and remembers the result; "manual"
+   * always uses weatherLocation below. Never silently assumes a city. */
+  weatherLocationMode: "auto" | "manual";
+  weatherLocation: WeatherLocation | null;
+  weatherEnabled: boolean;
+  activeRoom: RoomId;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -211,4 +259,10 @@ export const DEFAULT_SETTINGS: AppSettings = {
   roomGraphicsQuality: "auto",
   companionOutfit: "auto",
   companionExpression: "calm",
+  roomAtmosphereMode: "auto",
+  manualRoomTimePhase: "afternoon",
+  weatherLocationMode: "auto",
+  weatherLocation: null,
+  weatherEnabled: true,
+  activeRoom: "forest",
 };

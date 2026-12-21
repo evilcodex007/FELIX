@@ -9,45 +9,23 @@ import { useSettingsStore } from "@/stores/settingsStore";
 import { useWindowStore } from "@/stores/windowStore";
 import { setCompanionVisible } from "@/services/system";
 import { appLaunchedFromCompanion } from "@/services/companionBridge";
-import { CozyRoom } from "./room/CozyRoom";
+import { IllustratedRoom } from "./room/IllustratedRoom";
 import { RoomErrorBoundary } from "./room/RoomErrorBoundary";
-import { useWebGLSupport } from "./room/useWebGLSupport";
-import type { DayPhase } from "./room/useDayPhase";
-
-/** QA-only: `?felixRoomPhase=day|sunset|night` forces the room's lighting
- * phase instead of reading the system clock, so the three phases can be
- * screenshotted on demand. Never read outside this one call. */
-function roomPhaseOverrideFromUrl(): DayPhase | undefined {
-  const value = new URLSearchParams(window.location.search).get("felixRoomPhase");
-  return value === "day" || value === "sunset" || value === "night" ? value : undefined;
-}
 
 export function Desktop() {
   const desktopEnvironment = useSettingsStore((s) => s.settings.desktopEnvironment);
-  const roomGraphicsQuality = useSettingsStore((s) => s.settings.roomGraphicsQuality);
   const companionEnabled = useSettingsStore((s) => s.settings.companionEnabled);
-  const webgl = useWebGLSupport();
 
-  // "classic" is an explicit user choice; "room" additionally needs real
-  // WebGL support, or we'd be presenting a crashed/blank canvas as the
-  // desktop's background instead of falling back honestly.
-  const showRoom = desktopEnvironment === "room" && webgl.supported;
-  // "auto" is a real (if modest) capability check, not a guess: only a
-  // genuine WebGL2 context earns the higher tier (shadows + fairy lights).
-  const quality: "high" | "low" =
-    roomGraphicsQuality === "high"
-      ? "high"
-      : roomGraphicsQuality === "low"
-        ? "low"
-        : webgl.webgl2
-          ? "high"
-          : "low";
+  // "classic" is an explicit user choice (Settings → Room); the illustrated
+  // room is plain SVG/CSS, so unlike the old 3D room it needs no capability
+  // check — it renders identically everywhere.
+  const showRoom = desktopEnvironment === "room";
 
-  // Felix lives inside the 3D room when it's shown; the separate, always-
+  // Felix lives inside the room when it's shown; the separate, always-
   // on-top OS companion window is only needed as a fallback when there's no
-  // room to put him in (classic wallpaper, or WebGL unsupported). Keeping
-  // both visible at once would be the exact "disconnected overlay" look the
-  // redesign directive called out.
+  // room to put him in (classic wallpaper). Keeping both visible at once
+  // would be the exact "disconnected overlay" look the redesign directive
+  // called out.
   const showFelixInRoom = showRoom && companionEnabled;
   useEffect(() => {
     setCompanionVisible(companionEnabled && !showRoom).catch((err) =>
@@ -72,11 +50,7 @@ export function Desktop() {
     <div className="absolute inset-0 overflow-hidden">
       {showRoom ? (
         <RoomErrorBoundary fallback={<Wallpaper />}>
-          <CozyRoom
-            quality={quality}
-            phaseOverride={roomPhaseOverrideFromUrl()}
-            showFelix={showFelixInRoom}
-          />
+          <IllustratedRoom showFelix={showFelixInRoom} />
         </RoomErrorBoundary>
       ) : (
         <Wallpaper />

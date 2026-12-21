@@ -11,7 +11,8 @@ export type WidgetType =
   | "study-timer"
   | "monthly-calendar"
   | "weekly-goals"
-  | "continue-reading";
+  | "continue-reading"
+  | "weather";
 
 export interface WidgetInstance {
   id: string;

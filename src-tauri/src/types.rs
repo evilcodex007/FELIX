@@ -33,6 +33,47 @@ pub struct AppSettings {
     pub companion_outfit: String,
     #[serde(default = "default_companion_expression")]
     pub companion_expression: String,
+    #[serde(default = "default_room_atmosphere_mode")]
+    pub room_atmosphere_mode: String,
+    #[serde(default = "default_manual_room_time_phase")]
+    pub manual_room_time_phase: String,
+    #[serde(default = "default_weather_location_mode")]
+    pub weather_location_mode: String,
+    #[serde(default)]
+    pub weather_location: Option<WeatherLocation>,
+    #[serde(default = "default_weather_enabled")]
+    pub weather_enabled: bool,
+    #[serde(default = "default_active_room")]
+    pub active_room: String,
+}
+
+fn default_active_room() -> String {
+    "forest".into()
+}
+
+/// Mirrors `src/types/index.ts`'s `WeatherLocation`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WeatherLocation {
+    pub name: String,
+    pub latitude: f64,
+    pub longitude: f64,
+}
+
+fn default_room_atmosphere_mode() -> String {
+    "auto".into()
+}
+
+fn default_manual_room_time_phase() -> String {
+    "afternoon".into()
+}
+
+fn default_weather_location_mode() -> String {
+    "auto".into()
+}
+
+fn default_weather_enabled() -> bool {
+    true
 }
 
 fn default_desktop_environment() -> String {
@@ -69,6 +110,12 @@ impl Default for AppSettings {
             room_graphics_quality: default_room_graphics_quality(),
             companion_outfit: default_companion_outfit(),
             companion_expression: default_companion_expression(),
+            room_atmosphere_mode: default_room_atmosphere_mode(),
+            manual_room_time_phase: default_manual_room_time_phase(),
+            weather_location_mode: default_weather_location_mode(),
+            weather_location: None,
+            weather_enabled: default_weather_enabled(),
+            active_room: default_active_room(),
         }
     }
 }

@@ -12,6 +12,7 @@ import { StudyTimerWidget } from "./StudyTimerWidget";
 import { MonthlyCalendarWidget } from "./MonthlyCalendarWidget";
 import { WeeklyGoalsWidget } from "./WeeklyGoalsWidget";
 import { ContinueReadingWidget } from "./ContinueReadingWidget";
+import { WeatherWidget } from "./WeatherWidget";
 
 export interface WidgetDefinition {
   type: WidgetType;
@@ -106,11 +107,19 @@ export const WIDGET_REGISTRY: Record<WidgetType, WidgetDefinition> = {
     component: ContinueReadingWidget,
     defaultSize: { width: 208, height: 136 },
   },
+  weather: {
+    type: "weather",
+    title: "Weather",
+    icon: "CloudSun",
+    component: WeatherWidget,
+    defaultSize: { width: 192, height: 112 },
+  },
 };
 
 export const WIDGET_GALLERY_ORDER: WidgetType[] = [
   "clock",
   "date",
+  "weather",
   "quote",
   "today-schedule",
   "task-progress",

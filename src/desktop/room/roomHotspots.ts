@@ -16,8 +16,5 @@ export interface RoomHotspotDef {
 export const ROOM_HOTSPOTS: Record<string, RoomHotspotDef> = {
   desk: { id: "desk", appId: "felix-ai", label: "Talk to FELIX" },
   bookshelf: { id: "bookshelf", appId: "books", label: "Books" },
-  musicCorner: { id: "musicCorner", appId: "music", label: "Music" },
-  corkboard: { id: "corkboard", appId: "planner", label: "LifeOS" },
   daybed: { id: "daybed", appId: "wellness", label: "Wellness" },
-  toyChest: { id: "toyChest", appId: "arcade", label: "Arcade" },
 };

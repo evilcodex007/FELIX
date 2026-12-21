@@ -865,3 +865,142 @@ the identical shipped component (`CompanionPlaceholderArt`) across every
 outfit/state combination at once, which is more thorough than racing
 one 1.6s reaction window for a lucky single frame, and is the reason
 this bug was found in the first place.
+
+---
+
+## Frontend redesign, phase 1 — real photo room + time/weather engine (2026-12-21)
+
+A separate, much larger "ULTIMATE FRONTEND TRANSFORMATION" directive asked
+for the desktop's home screen to become a full-screen illustrated/2.5D room
+with real local-time and real-weather atmosphere, a more present Felix, and
+a full restyle of every module. That is too large to land in one pass; this
+entry covers what actually shipped in this phase, and what's still open.
+
+### What shipped
+
+**Real photo backgrounds, not a code-drawn room.** The user supplied six
+reference images and, after an initial SVG-illustrated room was built and
+rejected ("STOP RECREATING THE ROOM — USE THE ACTUAL SUPPLIED REFERENCE
+IMAGES"), confirmed they hold the rights to use those exact files. They are
+now bundled as real assets under `src/assets/rooms/`:
+- `forest/day.webp`, `forest/night.webp`, `forest/rain.webp` — three
+  genuinely distinct supplied photos of the "Forest Sanctuary" room (round
+  window onto a forest, fireplace, bookshelves), one each for day, a real
+  night shot, and a real rainy shot.
+- `sunset-music/day.webp` — the "Sunset Music Room" reference (desk, vinyl,
+  keyboard, sunset city skyline). Only one photo was supplied for this room.
+
+The previous Three.js/`@react-three/fiber`-based 3D room (`CozyRoom.tsx`,
+`RoomScene.tsx`, `roomPieces.tsx`, `textures.ts`, `useDayPhase.ts`,
+`useWebGLSupport.ts`, the old `RoomFelix.tsx`/`RoomHotspot.tsx`) is deleted —
+replaced end to end, per the Final Non-Negotiable Directive's "stylized,
+code-only" clause no longer applying once real licensed artwork was
+available. An earlier SVG-illustrated-room attempt in this same phase was
+also discarded for the same reason and never committed as a final version.
+
+**Real time-of-day engine** (`src/desktop/room/roomEnvironment.ts`,
+`useRoomEnvironment.ts`): six phases — early-morning, late-morning,
+afternoon, sunset, dusk, night — derived from the actual system clock
+(re-checked every minute), never hardcoded. `?felixRoomPhase=`/
+`?felixRoomWeather=` URL overrides exist purely for visual QA.
+
+**Real weather, via Open-Meteo** (`src/services/weather.ts`): no API key
+required, so there's no secret to leak from the frontend. Supports
+`fetchWeather` (current condition + temperature for a lat/lon),
+`searchCities` (geocoding for manual city selection), and
+`requestBrowserLocation` (asks permission only when the user explicitly
+clicks "Use my location" in Settings — never on app start). Weather codes
+collapse to `clear | cloudy | rain | storm | snow | unknown`; `unknown` is
+the honest state while loading or on failure — nothing is invented.
+**Not independently verified live** from this sandboxed dev session: the
+sandbox's network proxy doesn't allow `api.open-meteo.com`/
+`geocoding-api.open-meteo.com`, so the actual HTTP round-trip couldn't be
+exercised here. The failure path (`weatherError` surfaced in the Weather
+widget and Settings, never a crash) was verified by code review and the
+settings-store's existing try/catch pattern, not a live failed call.
+
+**Photo resolution + atmosphere layering**
+(`src/desktop/room/roomBackgrounds.ts`, `IllustratedRoom.tsx`): for each
+room, `resolveBackground(room, phase, condition)` picks whichever real
+supplied photo is closest to the current time/weather (e.g. the room's own
+night photo for night/dusk, its own rain photo for rain/storm during a
+daylit phase), and reports whether that choice is an exact match. Where no
+real photo was supplied for the current condition (sunset/dusk when no
+night photo exists, any rain state for the Sunset Music Room), a
+color-grade scrim (a tinted `mix-blend-multiply` layer, strength and color
+from the time-of-day palette) and, for rain/snow, a lightweight CSS
+particle overlay carry the rest of the atmosphere — layered *on top of* the
+real photo, never replacing it or fabricating new content inside it.
+
+**Felix** (`RoomFelix2D.tsx`) now renders as a plain positioned HTML element
+instead of needing `@react-three/fiber`'s `<Html>` bridge, since the room
+itself is no longer a 3D canvas. Same character art, same idle/drowsy/sleep
+scheduler, same reaction system as before — only the host scene changed.
+Position is tuned per room (`felixPosition` in `roomBackgrounds.ts`) to sit
+naturally in empty space rather than overlapping a character already
+present in the supplied artwork (both reference photos have one).
+
+**Settings additions** (`SettingsModule.tsx`, new
+`WeatherSettingsSection.tsx`): a Room picker (thumbnail + name, persisted
+via `settings.activeRoom`), a Room & Weather section (enable/disable real
+weather, "Use my location" / manual city search, automatic vs. manual room
+atmosphere with a time-of-day override). A new `WeatherWidget` was added to
+the desktop widget gallery, with explicit "weather off" / "no location set"
+/ "unavailable" states — never a placeholder reading.
+
+**New/changed settings fields** (`AppSettings`, mirrored in
+`src-tauri/src/types.rs` with `#[serde(default = ...)]` so existing rows
+keep deserializing): `roomAtmosphereMode`, `manualRoomTimePhase`,
+`weatherLocationMode`, `weatherLocation`, `weatherEnabled`, `activeRoom`.
+
+### Verification performed
+
+- `npx tsc --noEmit`: clean.
+- `npx vitest run`: 35/35 passing (unchanged — no existing test touched
+  this surface).
+- `npx vite build`: clean; the four room photos bundle as real asset files
+  (confirmed in `dist/assets/`).
+- `cargo build` (src-tauri): clean (same three pre-existing warnings,
+  unrelated to this change).
+- Live-rendered and screenshotted (Vite dev server + the sandbox's
+  pre-installed Playwright Chromium, since the sandbox's network proxy
+  blocks Open-Meteo but not localhost): Forest Sanctuary in day/sunset
+  (scrim)/night (real photo)/rain (real photo), Sunset Music Room in
+  sunset, the Settings → Room picker switching rooms live, and the Books
+  module window opening correctly on top of the photo background.
+- Fixed one real bug found during this verification: the sunset phase was
+  initially treated as "exact" for a room with no dedicated sunset photo,
+  so it silently showed the plain daytime shot with no tint at all;
+  `resolveBackground` now only treats early-morning/late-morning/afternoon
+  as exact matches for the day photo, so sunset/dusk get the warm scrim.
+- Fixed a second real bug: Felix's initial position in both rooms directly
+  overlapped the character already drawn into the supplied artwork,
+  reading as two overlapping characters; repositioned per room.
+
+### Known limitations / not attempted
+
+- Only two rooms exist (Forest Sanctuary, Sunset Music Room), from the
+  images actually supplied. The full seasonal set (Christmas, Halloween,
+  Diwali, spring, summer, autumn, winter) from the original theme system
+  (`src/themes/`) still drives the **UI's** color palette, but has no
+  matching **room photo** yet — picking one of those themes currently
+  changes dock/widget colors but not the room photo. Needs either more
+  supplied photos per season or an explicit decision to keep the two rooms
+  theme-agnostic.
+- The Sunset Music Room has only one real photo; its night/rain/dusk
+  "versions" are entirely scrim-based, not distinct photography. If that
+  isn't convincing enough in practice, it needs either additional supplied
+  photos for that room or an explicit sign-off that the scrim approach is
+  acceptable there.
+- Weather was not exercised against the real Open-Meteo API from this
+  session (network-blocked here); it will make real calls once run outside
+  this sandbox, but that first real call hasn't been observed.
+- No ambient audio (Part 9 of the redesign directive) was touched in this
+  phase.
+- Modules (LifeOS, Music, Books, etc.) were not restyled in this phase —
+  only the desktop's room/background/weather/Felix layer changed. Their
+  existing window chrome renders correctly on top of the new background
+  (verified via the Books screenshot above) but wasn't otherwise touched.
+- PR #8 (`master-build-audit-and-dock-hover-removal`) remains open and
+  unmerged, per standing instruction — reconfirmed via `gh api` after this
+  phase's push.

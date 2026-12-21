@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from "react";
-import { Html } from "@react-three/drei";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useCompanionStore } from "@/companion/companionStore";
 import { useIdleBehavior } from "@/companion/useIdleBehavior";
 import { CompanionRenderer } from "@/companion/CompanionRenderer";
@@ -7,22 +6,17 @@ import { InteractionPanel } from "@/companion/InteractionPanel";
 import { onCompanionReaction } from "@/services/companionBridge";
 import type { CompanionAnimationState } from "@/types";
 
-const FELIX_SIZE = 108;
+const FELIX_SIZE = 150;
 
 /**
- * Felix, rendered as part of the 3D room instead of a separate floating OS
- * window. Same character art, same interaction system (click to open the
- * panel, same idle/drowsy/asleep scheduler, same one-shot reactions via
- * EVT_COMPANION_REACT) as the old companion.html window — only where he
- * lives has changed. See Desktop.tsx for the logic that hides the old
- * companion window while this is shown, and restores it when the room
- * isn't available (no WebGL, or the user picked the classic wallpaper).
- *
- * He is still drawn from the same bust-style placeholder art (no legs) —
- * positioned so its base lines up with the chair seat, which reads as
- * "seated at the desk" without needing a new seated pose we don't have.
+ * Felix, placed inside the illustrated room as an ordinary positioned HTML
+ * element (the room itself is now flat SVG/CSS, so this no longer needs
+ * react-three-fiber's <Html> bridge the old 3D RoomFelix used). Same
+ * character art, same interaction system, same idle/drowsy/asleep scheduler
+ * and one-shot reactions via EVT_COMPANION_REACT as before — only the host
+ * scene changed.
  */
-export function RoomFelix({ position }: { position: [number, number, number] }) {
+export function RoomFelix2D({ style }: { style: CSSProperties }) {
   const animationState = useCompanionStore((s) => s.animationState);
   const setAnimationState = useCompanionStore((s) => s.setAnimationState);
   const outfit = useCompanionStore((s) => s.outfit);
@@ -63,30 +57,28 @@ export function RoomFelix({ position }: { position: [number, number, number] }) 
   }, []);
 
   return (
-    <Html position={position} center zIndexRange={[30, 0]} style={{ pointerEvents: "none" }}>
+    <div
+      className="absolute flex flex-col items-center select-none"
+      style={{ ...style, width: FELIX_SIZE, transform: "translate(-50%, -100%)" }}
+    >
+      <InteractionPanel />
       <div
-        className="relative flex flex-col items-center select-none"
-        style={{ width: FELIX_SIZE, pointerEvents: "auto" }}
+        onClick={() => {
+          registerActivity();
+          setPanelOpen(!panelOpen);
+        }}
+        onMouseEnter={() => registerActivity()}
+        className="cursor-pointer drop-shadow-[0_14px_18px_rgba(0,0,0,0.35)]"
+        title="Click to interact with Felix"
       >
-        <InteractionPanel />
-        <div
-          onClick={() => {
-            registerActivity();
-            setPanelOpen(!panelOpen);
-          }}
-          onMouseEnter={() => registerActivity()}
-          className="cursor-pointer drop-shadow-[0_10px_16px_rgba(0,0,0,0.4)]"
-          title="Click to interact with Felix"
-        >
-          <CompanionRenderer
-            state={animationState}
-            outfit={outfit}
-            expression={expression}
-            size={FELIX_SIZE}
-            blinking={blinking}
-          />
-        </div>
+        <CompanionRenderer
+          state={animationState}
+          outfit={outfit}
+          expression={expression}
+          size={FELIX_SIZE}
+          blinking={blinking}
+        />
       </div>
-    </Html>
+    </div>
   );
 }
